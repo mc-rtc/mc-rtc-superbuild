@@ -217,6 +217,33 @@ source /home/vscode/workspace/install/setup_mc_rtc.sh
 
 ## Advanced
 
+#### Using NVIDIA GPUs
+
+By default the devcontainers do not have access to NVIDIA GPUs, and applications such as `mc_mujoco` fall back to software rendering. A devcontainer configuration with GPU support is provided for each distribution in `.devcontainer/<distro>-nvidia/devcontainer.json`.
+
+`devcontainer.json` cannot detect an NVIDIA card and turn on GPU support by itself, so you have to choose this configuration yourself.
+
+1. Install the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) on the host and configure docker to use it:
+   ```bash
+   sudo nvidia-ctk runtime configure --runtime=docker
+   sudo systemctl restart docker
+   ```
+2. Create the devcontainer from the NVIDIA configuration:
+   - VSCode: when reopening the folder in a container, select `mc-rtc-superbuild-<distro>-nvidia`.
+   - DevPod:
+     ```bash
+     devpod up . --devcontainer-path .devcontainer/noble-nvidia/devcontainer.json --ide=none
+     ```
+
+Compared to the default configuration, it:
+- passes `--runtime=nvidia --gpus=all` to docker to expose the GPUs to the container,
+- sets `NVIDIA_DRIVER_CAPABILITIES=all` so that the graphics (OpenGL/GLX) driver libraries are mounted in the container, not only the compute ones,
+- sets `__NV_PRIME_RENDER_OFFLOAD=1` and `__GLX_VENDOR_LIBRARY_NAME=nvidia` ([PRIME render offload](https://download.nvidia.com/XFree86/Linux-x86_64/latest/README/primerenderoffload.html), driver 435.17 or newer) so that OpenGL renders on the NVIDIA GPU.
+
+The PRIME render offload variables are only needed on hybrid graphics machines (e.g. Optimus laptops), where the display is driven by the integrated GPU. You can tell by running `xrandr --listproviders` on the host: if the first provider is `modesetting` (Intel/AMD) and NVIDIA is listed as `NVIDIA-G0`, you need them. When the NVIDIA GPU drives the display (most desktops, or laptops in NVIDIA-only mode), OpenGL already uses it and you can remove these two variables from `containerEnv`.
+
+You can check that the GPU is used by running `nvidia-smi` inside the container while `mc_mujoco` is running: it should be listed in the processes. `glxinfo -B` (from `mesa-utils`) should also report an NVIDIA renderer.
+
 #### Generating core dump files (Ubuntu)
 
 When debugging large programs, it is often more efficient to run it as you would always do, and upon crash have the kernel generate a "core dump" file.
