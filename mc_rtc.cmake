@@ -84,6 +84,20 @@ AddProject(
   APT_PACKAGES libsch-core-dev
 )
 
+set(QHULL_DEPENDS "")
+set(QHULL_CMAKE_ARGS "-DUSE_SYSTEM_QHULL=${USE_SYSTEM_QHULL}")
+if(NOT USE_SYSTEM_QHULL)
+  AddProject(
+    qhull
+    GITHUB qhull/qhull
+    GIT_TAG d1c2fc0caa5f644f3a0f220290d4a868c68ed4f6
+    CMAKE_ARGS -DCMAKE_CXX_STANDARD=20 -DCMAKE_CXX_STANDARD_REQUIRED=ON
+                                       -DBUILD_SHARED_LIBS=ON -DBUILD_STATIC_LIBS=ON
+  )
+  set(QHULL_DEPENDS qhull)
+  list(APPEND QHULL_CMAKE_ARGS "-DQHULL_ROOT=${CMAKE_INSTALL_PREFIX}")
+endif()
+
 if(DISTRO STREQUAL "jammy"
    OR DISTRO STREQUAL "noble"
    OR DISTRO STREQUAL "resolute"
@@ -97,8 +111,9 @@ AddProject(
   GITHUB jrl-umi3218/mesh_sampling
   GIT_TAG origin/master
   APT_PACKAGES libmesh-sampling-dev
-  APT_DEPENDENCIES libgtest-dev libqhull-dev libassimp-dev
-  CMAKE_ARGS ${MESH_SAMPLING_ARGS}
+  APT_DEPENDENCIES libgtest-dev libassimp-dev
+  CMAKE_ARGS ${MESH_SAMPLING_ARGS} ${QHULL_CMAKE_ARGS}
+  DEPENDS ${QHULL_DEPENDS}
 )
 
 if(PYTHON_BINDING)
@@ -244,6 +259,7 @@ set(mc_rtc_DEPENDS
     mesh-sampling
     mc_rtc_ros_compat
 )
+list(APPEND mc_rtc_DEPENDS ${QHULL_DEPENDS})
 set(mc_rtc_APT_PACKAGES libmc-rtc-dev mc-rtc-utils python-mc-rtc python3-mc-rtc)
 if(WITH_ROS_SUPPORT)
   AddCatkinProject(
@@ -286,7 +302,7 @@ AddProject(
   GITHUB jrl-umi3218/mc_rtc
   GIT_TAG origin/master
   CMAKE_ARGS -DMC_LOG_UI_PYTHON_EXECUTABLE=${MC_LOG_UI_PYTHON_EXECUTABLE}
-             ${MC_RTC_ROS_OPTION} ${MC_RTC_EXTRA_OPTIONS}
+             ${MC_RTC_ROS_OPTION} ${MC_RTC_EXTRA_OPTIONS} ${QHULL_CMAKE_ARGS}
   DEPENDS ${mc_rtc_DEPENDS}
   APT_PACKAGES ${mc_rtc_APT_PACKAGES}
 )

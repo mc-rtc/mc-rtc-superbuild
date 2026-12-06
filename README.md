@@ -242,6 +242,7 @@ The following CMake options can be passed:
 | `MC_RTC_SUPERBUILD_SET_ENVIRONMENT` | `ON` | (Windows only) Changes the PATH variable |
 | `BUILD_BENCHMARKS` | `OFF` | Build mc_rtc benchmarks |
 | `INSTALL_SYSTEM_DEPENDENCIES` | `ON` | Install system-level dependencies, do not disable unless you known these requirements are fullfilled |
+| `USE_SYSTEM_QHULL` | `OFF` | Use a caller-provided Qhull package instead of fetching and installing the bundled C++20-compatible version |
 | `PYTHON_BINDING` | `ON` | Build mc_rtc Python bindings |
 | `PYTHON_BINDING_USER_INSTALL` | `ON`(Windows)<br/> `OFF` (others) | Install the Python bindings in user space |
 | `PYTHON_BINDING_FORCE_PYTHON2` | `OFF` | Force usage of  python2 instead of python |
