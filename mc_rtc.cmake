@@ -95,17 +95,24 @@ if(NOT USE_SYSTEM_QHULL)
                                        -DBUILD_SHARED_LIBS=ON -DBUILD_STATIC_LIBS=ON
   )
   set(QHULL_DEPENDS qhull)
-  list(APPEND QHULL_CMAKE_ARGS "-DQHULL_ROOT=${CMAKE_INSTALL_PREFIX}")
+  list(APPEND QHULL_CMAKE_ARGS "-DQHULL_ROOT=${CMAKE_INSTALL_PREFIX}"
+       "-DQhull_DIR=${CMAKE_INSTALL_PREFIX}/lib/cmake/Qhull"
+  )
 endif()
 
-if(DISTRO STREQUAL "jammy"
-   OR DISTRO STREQUAL "noble"
-   OR DISTRO STREQUAL "resolute"
-)
-  set(MESH_SAMPLING_ARGS "-DUSE_LEGACY_QHULL_STREAM=ON")
+if(USE_SYSTEM_QHULL)
+  if(DISTRO STREQUAL "jammy"
+     OR DISTRO STREQUAL "noble"
+     OR DISTRO STREQUAL "resolute"
+  )
+    set(MESH_SAMPLING_ARGS "-DUSE_LEGACY_QHULL_STREAM=ON")
+  else()
+    set(MESH_SAMPLING_ARGS "-DUSE_LEGACY_QHULL_STREAM=OFF")
+  endif()
 else()
   set(MESH_SAMPLING_ARGS "-DUSE_LEGACY_QHULL_STREAM=OFF")
 endif()
+
 AddProject(
   mesh-sampling
   GITHUB jrl-umi3218/mesh_sampling
