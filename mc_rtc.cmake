@@ -82,6 +82,10 @@ AddProject(
 
 set(QHULL_DEPENDS "")
 set(QHULL_CMAKE_ARGS "-DUSE_SYSTEM_QHULL=${USE_SYSTEM_QHULL}")
+set(MESH_SAMPLING_APT_DEPENDENCIES libgtest-dev libassimp-dev)
+if(USE_SYSTEM_QHULL)
+  list(APPEND MESH_SAMPLING_APT_DEPENDENCIES libqhull-dev)
+endif()
 if(NOT USE_SYSTEM_QHULL)
   # Needed if building in C++20
   AddProject(
@@ -115,7 +119,7 @@ AddProject(
   GITHUB jrl-umi3218/mesh_sampling
   GIT_TAG origin/master
   APT_PACKAGES libmesh-sampling-dev
-  APT_DEPENDENCIES libgtest-dev libassimp-dev
+  APT_DEPENDENCIES ${MESH_SAMPLING_APT_DEPENDENCIES}
   CMAKE_ARGS ${MESH_SAMPLING_ARGS} ${QHULL_CMAKE_ARGS}
   DEPENDS ${QHULL_DEPENDS}
 )

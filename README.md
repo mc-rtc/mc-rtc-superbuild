@@ -245,7 +245,7 @@ The following CMake options can be passed:
 | `MC_RTC_SUPERBUILD_SET_ENVIRONMENT` | `ON` | (Windows only) Changes the PATH variable |
 | `BUILD_BENCHMARKS` | `OFF` | Build mc_rtc benchmarks |
 | `INSTALL_SYSTEM_DEPENDENCIES` | `ON` | Install system-level dependencies, do not disable unless you known these requirements are fullfilled |
-| `USE_SYSTEM_QHULL` | `OFF` | Use a caller-provided Qhull package instead of fetching and installing the bundled C++20-compatible version |
+| `USE_SYSTEM_QHULL` | `ON` | Use the system Qhull package instead of fetching and installing the bundled C++20-compatible version |
 | `PYTHON_BINDING` | `ON` | Build mc_rtc Python bindings |
 | `WITH_MC_LOG_UI` | `ON` | Install standalone `mc_log_ui` with native, source-built mc_rtc Python bindings |
 | `MC_RTC_SUPERBUILD_BASE_PYTHON` | Detected system Python 3 | Base interpreter for uv's virtual environment; ROS/apt-mirror builds on Linux use `/usr/bin/python3` |
