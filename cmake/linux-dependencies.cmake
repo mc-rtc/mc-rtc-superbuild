@@ -127,14 +127,16 @@ if(WITH_ROS_SUPPORT AND ROS_DISTRO)
       endif()
     endif()
     AptInstall(${ROS_APT_DEPENDENCIES})
-    if(NOT DEFINED ENV{ROS_DISTRO})
-      set(ENV{PATH} "/opt/ros/${ROS_DISTRO}/bin:$ENV{PATH}")
-      set(ENV{LD_LIBRARY_PATH}
-          "/opt/ros/${ROS_DISTRO}/lib:/opt/ros/${ROS_DISTRO}/lib/x86_64-linux-gnu:$ENV{LD_LIBRARY_PATH}"
-      )
+    if(NOT DEFINED ENV{ROS_DISTRO} OR "$ENV{ROS_DISTRO}" STREQUAL "")
       set(ENV{ROS_DISTRO} ${ROS_DISTRO})
       set(ENV{ROS_ETC_DIR} /opt/ros/${ROS_DISTRO}/etc/ros)
       set(ENV{ROS_ROOT} /opt/ros/${ROS_DISTRO}/share/ros)
+    endif()
+    # ROS packages are installed at the end of configuration, after these paths are set.
+    if("$ENV{ROS_DISTRO}" STREQUAL "${ROS_DISTRO}")
+      prependrosenvpath(PATH "/opt/ros/${ROS_DISTRO}/bin")
+      prependrosenvpath(LD_LIBRARY_PATH "/opt/ros/${ROS_DISTRO}/lib/x86_64-linux-gnu")
+      prependrosenvpath(LD_LIBRARY_PATH "/opt/ros/${ROS_DISTRO}/lib")
       execute_process(
         COMMAND "${MC_RTC_SUPERBUILD_DEFAULT_PYTHON}" -c
                 "import sys; print(f'{sys.version_info[0]}.{sys.version_info[1]}')"
