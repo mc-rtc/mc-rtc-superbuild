@@ -65,18 +65,15 @@ AddProject(
 AddProject(
   SpaceVecAlg
   GITHUB jrl-umi3218/SpaceVecAlg
-  GIT_TAG origin/nix-nanobind
-  CMAKE_ARGS -DPYTHON_BINDING=ON
+  GIT_TAG origin/master
   DEPENDS nanoeigenpy
-  APT_PACKAGES libspacevecalg-dev python-spacevecalg python3-spacevecalg
+  APT_PACKAGES libspacevecalg-dev
 )
 
 AddProject(
   sch-core
-  # GITHUB jrl-umi3218/sch-core
-  # GIT_TAG origin/master
-  GITHUB arntanguy/sch-core
-  GIT_TAG origin/v2
+  GITHUB jrl-umi3218/sch-core
+  GIT_TAG origin/master
   APT_PACKAGES libsch-core-dev
 )
 
@@ -141,7 +138,7 @@ AddProject(
   GITHUB jrl-umi3218/RBDyn
   GIT_TAG origin/nix-nanobind
   DEPENDS SpaceVecAlg
-  APT_PACKAGES librbdyn-dev python-rbdyn python3-rbdyn
+  APT_PACKAGES librbdyn-dev
 )
 
 if(EMSCRIPTEN)
@@ -155,21 +152,17 @@ endif()
 
 AddProject(
   eigen-qld
-  # GITHUB jrl-umi3218/eigen-qld
-  # GIT_TAG origin/master
-  GITHUB arntanguy/eigen-qld
-  GIT_TAG origin/v2
+  GITHUB jrl-umi3218/eigen-qld
+  GIT_TAG origin/master
   NO_NINJA NO_COLOR
   CMAKE_ARGS ${USE_F2C_ARGS}
-  APT_PACKAGES libeigen-qld-dev python-eigen-qld python3-eigen-qld
+  APT_PACKAGES libeigen-qld-dev
 )
 
 AddProject(
   eigen-quadprog
-  # GITHUB jrl-umi3218/eigen-quadprog
-  # GIT_TAG origin/master
-  GITHUB arntanguy/eigen-quadprog
-  GIT_TAG origin/v2
+  GITHUB jrl-umi3218/eigen-quadprog
+  GIT_TAG origin/master
   NO_NINJA
   CMAKE_ARGS ${USE_F2C_ARGS}
   APT_PACKAGES libeigen-quadprog-dev
@@ -201,7 +194,7 @@ AddProject(
   GIT_TAG origin/master
   DEPENDS ${Tasks_DEPENDS}
   CMAKE_ARGS -DPYTHON_BINDING=OFF
-  APT_PACKAGES libtasks-qld-dev python-tasks python3-tasks
+  APT_PACKAGES libtasks-qld-dev
 )
 
 AddProject(
@@ -274,7 +267,7 @@ set(mc_rtc_DEPENDS
     mc_rtc_ros_compat
 )
 list(APPEND mc_rtc_DEPENDS ${QHULL_DEPENDS})
-set(mc_rtc_APT_PACKAGES libmc-rtc-dev mc-rtc-utils python-mc-rtc python3-mc-rtc)
+set(mc_rtc_APT_PACKAGES libmc-rtc-dev mc-rtc-utils)
 if(WITH_ROS_SUPPORT)
   AddCatkinProject(
     mc_rtc_msgs
@@ -290,9 +283,6 @@ endif()
 
 if(TARGET spdlog)
   list(APPEND mc_rtc_DEPENDS spdlog)
-endif()
-if(NOT DEFINED MC_LOG_UI_PYTHON_EXECUTABLE)
-  set(MC_LOG_UI_PYTHON_EXECUTABLE ${MC_RTC_SUPERBUILD_DEFAULT_PYTHON})
 endif()
 if(WITH_ROS_SUPPORT)
   set(MC_RTC_ROS_OPTION "-DDISABLE_ROS=OFF")
@@ -314,9 +304,8 @@ endif()
 AddProject(
   mc_rtc
   GITHUB jrl-umi3218/mc_rtc
-  GIT_TAG origin/topic/nanobind
-  CMAKE_ARGS -DMC_LOG_UI_PYTHON_EXECUTABLE=${MC_LOG_UI_PYTHON_EXECUTABLE}
-             ${MC_RTC_ROS_OPTION} ${MC_RTC_EXTRA_OPTIONS} ${QHULL_CMAKE_ARGS}
+  GIT_TAG origin/master
+  CMAKE_ARGS ${MC_RTC_ROS_OPTION} ${MC_RTC_EXTRA_OPTIONS} ${QHULL_CMAKE_ARGS}
   DEPENDS ${mc_rtc_DEPENDS}
   APT_PACKAGES ${mc_rtc_APT_PACKAGES}
 )
