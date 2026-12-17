@@ -8,7 +8,7 @@ include(CMakeDependentOption)
 option(BUILD_BENCHMARKS "Build benchmarks" OFF)
 option(INSTALL_SYSTEM_DEPENDENCIES "Install system dependencies" ON)
 option(USE_SYSTEM_QHULL "Use the system-provided Qhull instead of the bundled version"
-       OFF
+       ON
 )
 option(WITH_LSSOL "Enable LSSOL support" OFF)
 # Default to ON on non-Apple Unix systems (such as Linux), and OFF elsewhere
@@ -150,6 +150,7 @@ $ source ~/.mc-rtc-venv/bin/activate
 endif()
 
 option(PYTHON_BINDING "Generate Python binding" ${PYTHON_BINDING_DEFAULT})
+option(NANOBIND_BINDINGS "Generate nanobind binding" ${PYTHON_BINDING_DEFAULT})
 if(WIN32)
   set(PYTHON_BINDING_USER_INSTALL_DEFAULT ON)
 else()

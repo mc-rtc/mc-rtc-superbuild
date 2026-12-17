@@ -72,7 +72,7 @@ if(WITH_ROS_SUPPORT AND ROS_DISTRO)
            ros-${ROS_DISTRO}-rosdoc-lite ros-${ROS_DISTRO}-rviz
       )
     endif()
-    if(NOT EXISTS /etc/apt/sources.list.d/ros-latest.list)
+    if(NOT EXISTS /etc/apt/sources.list.d/ros-latest.list AND NOT EXISTS /etc/apt/sources.list.d/ros2.sources)
       message(STATUS "Adding ROS APT mirror for your system")
       execute_process(
         COMMAND sudo ${CMAKE_COMMAND} -E make_directory /etc/apt/sources.list.d

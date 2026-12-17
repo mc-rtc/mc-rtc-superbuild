@@ -31,6 +31,12 @@ if(WITH_ROS_SUPPORT)
 endif()
 
 AddProject(
+  nanoeigenpy
+  GITHUB Simple-Robotics/nanoeigenpy
+  GIT_TAG origin/main
+)
+
+AddProject(
   ndcurves
   GITHUB loco-3d/ndcurves
   GIT_TAG v2.0.0
@@ -56,43 +62,33 @@ AddProject(
   APT_PACKAGES libstate-observation-dev
 )
 
-if(PYTHON_BINDING)
-  AddProject(
-    Eigen3ToPython
-    GITHUB jrl-umi3218/Eigen3ToPython
-    GIT_TAG origin/master
-    CMAKE_ARGS -DPIP_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}
-    APT_PACKAGES python-eigen python3-eigen
-  )
-  list(APPEND SpaceVecAlg_DEPENDS Eigen3ToPython)
-endif()
-
 AddProject(
   SpaceVecAlg
   GITHUB jrl-umi3218/SpaceVecAlg
-  GIT_TAG origin/master
-  CMAKE_ARGS -DPython3_EXECUTABLE=${MC_RTC_SUPERBUILD_DEFAULT_PYTHON}
-  DEPENDS ${SpaceVecAlg_DEPENDS}
+  GIT_TAG origin/nix-nanobind
+  CMAKE_ARGS -DPYTHON_BINDING=ON
+  DEPENDS nanoeigenpy
   APT_PACKAGES libspacevecalg-dev python-spacevecalg python3-spacevecalg
 )
 
 AddProject(
   sch-core
-  GITHUB jrl-umi3218/sch-core
-  GIT_TAG origin/master
-  CMAKE_ARGS -DCMAKE_CXX_STANDARD=11
+  # GITHUB jrl-umi3218/sch-core
+  # GIT_TAG origin/master
+  GITHUB arntanguy/sch-core
+  GIT_TAG origin/v2
   APT_PACKAGES libsch-core-dev
 )
 
 set(QHULL_DEPENDS "")
 set(QHULL_CMAKE_ARGS "-DUSE_SYSTEM_QHULL=${USE_SYSTEM_QHULL}")
 if(NOT USE_SYSTEM_QHULL)
+  # Needed if building in C++20
   AddProject(
     qhull
     GITHUB qhull/qhull
     GIT_TAG d1c2fc0caa5f644f3a0f220290d4a868c68ed4f6
-    CMAKE_ARGS -DCMAKE_CXX_STANDARD=20 -DCMAKE_CXX_STANDARD_REQUIRED=ON
-                                       -DBUILD_SHARED_LIBS=ON -DBUILD_STATIC_LIBS=ON
+    CMAKE_ARGS -DCMAKE_CXX_STANDARD_REQUIRED=ON -DBUILD_SHARED_LIBS=ON -DBUILD_STATIC_LIBS=ON
   )
   set(QHULL_DEPENDS qhull)
   list(APPEND QHULL_CMAKE_ARGS "-DQHULL_ROOT=${CMAKE_INSTALL_PREFIX}"
@@ -123,21 +119,22 @@ AddProject(
   DEPENDS ${QHULL_DEPENDS}
 )
 
-if(PYTHON_BINDING)
-  AddProject(
-    sch-core-python
-    GITHUB jrl-umi3218/sch-core-python
-    GIT_TAG origin/master
-    CMAKE_ARGS -DPIP_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}
-    DEPENDS sch-core SpaceVecAlg
-    APT_PACKAGES python-sch-core python3-sch-core
-  )
-endif()
+# Unused and still cython
+# if(PYTHON_BINDING)
+#   AddProject(
+#     sch-core-python
+#     GITHUB jrl-umi3218/sch-core-python
+#     GIT_TAG origin/master
+#     CMAKE_ARGS -DPIP_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}
+#     DEPENDS sch-core SpaceVecAlg
+#     APT_PACKAGES python-sch-core python3-sch-core
+#   )
+# endif()
 
 AddProject(
   RBDyn
   GITHUB jrl-umi3218/RBDyn
-  GIT_TAG origin/master
+  GIT_TAG origin/nix-nanobind
   DEPENDS SpaceVecAlg
   APT_PACKAGES librbdyn-dev python-rbdyn python3-rbdyn
 )
@@ -153,8 +150,10 @@ endif()
 
 AddProject(
   eigen-qld
-  GITHUB jrl-umi3218/eigen-qld
-  GIT_TAG origin/master
+  # GITHUB jrl-umi3218/eigen-qld
+  # GIT_TAG origin/master
+  GITHUB arntanguy/eigen-qld
+  GIT_TAG origin/v2
   NO_NINJA NO_COLOR
   CMAKE_ARGS ${USE_F2C_ARGS}
   APT_PACKAGES libeigen-qld-dev python-eigen-qld python3-eigen-qld
@@ -162,8 +161,10 @@ AddProject(
 
 AddProject(
   eigen-quadprog
-  GITHUB jrl-umi3218/eigen-quadprog
-  GIT_TAG origin/master
+  # GITHUB jrl-umi3218/eigen-quadprog
+  # GIT_TAG origin/master
+  GITHUB arntanguy/eigen-quadprog
+  GIT_TAG origin/v2
   NO_NINJA
   CMAKE_ARGS ${USE_F2C_ARGS}
   APT_PACKAGES libeigen-quadprog-dev
@@ -186,14 +187,15 @@ set(Tasks_DEPENDS RBDyn eigen-qld sch-core)
 if(WITH_LSSOL)
   list(APPEND Tasks_DEPENDS eigen-lssol)
 endif()
-if(PYTHON_BINDING)
-  list(APPEND Tasks_DEPENDS sch-core-python)
-endif()
+# if(PYTHON_BINDING)
+#   list(APPEND Tasks_DEPENDS sch-core-python)
+# endif()
 AddProject(
   Tasks
   GITHUB jrl-umi3218/Tasks
   GIT_TAG origin/master
   DEPENDS ${Tasks_DEPENDS}
+  CMAKE_ARGS -DPYTHON_BINDING=OFF
   APT_PACKAGES libtasks-qld-dev python-tasks python3-tasks
 )
 
@@ -307,7 +309,7 @@ endif()
 AddProject(
   mc_rtc
   GITHUB jrl-umi3218/mc_rtc
-  GIT_TAG origin/master
+  GIT_TAG origin/topic/nanobind
   CMAKE_ARGS -DMC_LOG_UI_PYTHON_EXECUTABLE=${MC_LOG_UI_PYTHON_EXECUTABLE}
              ${MC_RTC_ROS_OPTION} ${MC_RTC_EXTRA_OPTIONS} ${QHULL_CMAKE_ARGS}
   DEPENDS ${mc_rtc_DEPENDS}
