@@ -244,6 +244,7 @@ The following CMake options can be passed:
 | `INSTALL_SYSTEM_DEPENDENCIES` | `ON` | Install system-level dependencies, do not disable unless you known these requirements are fullfilled |
 | `USE_SYSTEM_QHULL` | `OFF` | Use a caller-provided Qhull package instead of fetching and installing the bundled C++20-compatible version |
 | `PYTHON_BINDING` | `ON` | Build mc_rtc Python bindings |
+| `WITH_MC_LOG_UI` | `ON` | Install standalone `mc_log_ui` with native, source-built mc_rtc Python bindings |
 | `PYTHON_BINDING_USER_INSTALL` | `ON`(Windows)<br/> `OFF` (others) | Install the Python bindings in user space |
 | `PYTHON_BINDING_FORCE_PYTHON2` | `OFF` | Force usage of  python2 instead of python |
 | `PYTHON_BINDING_FORCE_PYTHON3` | `OFF` | Force usage of  python3 instead of python |

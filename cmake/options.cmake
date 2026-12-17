@@ -150,6 +150,7 @@ $ source ~/.mc-rtc-venv/bin/activate
 endif()
 
 option(PYTHON_BINDING "Generate Python binding" ${PYTHON_BINDING_DEFAULT})
+option(WITH_MC_LOG_UI "Install standalone mc_log_ui with the Python bindings" ON)
 option(NANOBIND_BINDINGS "Generate nanobind binding" ${PYTHON_BINDING_DEFAULT})
 if(WIN32)
   set(PYTHON_BINDING_USER_INSTALL_DEFAULT ON)
