@@ -143,6 +143,7 @@ function(CreateCatkinWorkspace)
   set_property(GLOBAL PROPERTY CATKIN_WORKSPACE_${ID}_DIR "${DIR}")
   set_property(GLOBAL PROPERTY CATKIN_WORKSPACE_${ID}_IS_LEAF TRUE)
 
+  list(PREPEND CC_WORKSPACE_ARGS_CATKIN_BUILD_ARGS ${SUPERBUILD_PYTHON_CMAKE_ARGS})
   handle_compiler_launcher(CC_WORKSPACE_ARGS_CATKIN_BUILD_ARGS)
 
   if(WORKSPACE_TYPE STREQUAL "make")
@@ -207,6 +208,7 @@ function(CreateCatkinWorkspace)
     COMMAND ${OPTIONAL_LINK_COMPILE_COMMANDS}
     COMMAND "${CMAKE_COMMAND}" -E touch "${STAMP_FILE}"
     COMMENT "Build catkin workspace ${ID} at ${DIR}" ${BUILD_COMMAND_DEPENDS}
+    VERBATIM
   )
   add_custom_target(catkin-build-${ID} DEPENDS "${STAMP_FILE}")
   add_dependencies(catkin-build-${ID} catkin-init-${ID})

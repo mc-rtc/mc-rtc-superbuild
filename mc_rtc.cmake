@@ -322,6 +322,10 @@ if(PYTHON_BINDING
    AND NOT EMSCRIPTEN
    AND NOT USE_MC_RTC_APT_MIRROR
 )
+  InstallPythonDependencies(
+    "setuptools>=61" wheel pyqt5 "${SUPERBUILD_NUMPY_REQUIREMENT}"
+    ${SUPERBUILD_MATPLOTLIB_REQUIREMENT}
+  )
   AddProject(
     mc_log_ui
     PYTHON_PACKAGE PIP_NO_DEPS

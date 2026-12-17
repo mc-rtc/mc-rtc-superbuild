@@ -61,7 +61,7 @@ if(CCACHE_PROGRAM)
       # include_file_ctime: Ignore changes to header file change times (ctime), which shift during Git checkouts
       # include_file_mtime: Ignore changes to header file modification times (mtime)
       # time_macros: Ignore __DATE__ and __TIME__ expansions to prevent invalidations based on build timestamp
-      CCACHE_SLOPPINESS="umask,locale,pch_defines,file_macro,include_file_ctime,include_file_mtime,time_macros"
+      CCACHE_SLOPPINESS=umask,locale,pch_defines,file_macro,include_file_ctime,include_file_mtime,time_macros
       CCACHE_NOHASHDIR=true
   )
   set(CMAKE_C_COMPILER_LAUNCHER ${CMAKE_COMMAND} -E env ${ccacheEnv} ${CCACHE_PROGRAM})
@@ -109,7 +109,6 @@ if(EMSCRIPTEN)
 endif()
 
 include(cmake/detect-system.cmake)
-include(cmake/python.cmake)
 include(cmake/project.cmake)
 
 if(APPLE)
@@ -174,20 +173,16 @@ message(
 option(SUPERBUILD_OVERRIDE_SHELL "Manually override shell (zsh or bash)" "")
 if(SUPERBUILD_OVERRIDE_SHELL STREQUAL "zsh")
   set(RC_FILE ".zshrc")
-  set(RC_EXT ".zsh")
 elseif(SUPERBUILD_OVERRIDE_SHELL STREQUAL "bash")
   set(RC_FILE ".bashrc")
-  set(RC_EXT ".bash")
 else()
   # Defaults to bash
   set(CURRENT_SHELL "bash")
   set(RC_FILE ".bashrc")
-  set(RC_EXT ".bash")
 
   if("$ENV{SHELL}" STREQUAL "/usr/bin/zsh" OR "$ENV{SHELL}" STREQUAL "/bin/zsh")
     set(CURRENT_SHELL "zsh")
     set(RC_FILE ".zshrc")
-    set(RC_EXT ".zsh")
   elseif("$ENV{SHELL}" STREQUAL "/usr/bin/bash" OR "$ENV{SHELL}" STREQUAL "/bin/bash")
     # default
   else()
@@ -229,9 +224,12 @@ export LD_LIBRARY_PATH=${CMAKE_INSTALL_PREFIX}/lib:$LD_LIBRARY_PATH"
   )
 endif()
 
-if(MC_RTC_SUPERBUILD_DEFAULT_PYTHON AND NOT PYTHON_BINDING_USER_INSTALL)
-  set(FINAL_COMMAND "${FINAL_COMMAND}
-export PYTHONPATH=${EXTRA_PYTHONPATH}:$PYTHONPATH"
+if(MC_RTC_SUPERBUILD_DEFAULT_PYTHON)
+  set(FINAL_COMMAND
+      "${FINAL_COMMAND}
+export VIRTUAL_ENV=\"${MC_RTC_SUPERBUILD_PYTHON_VENV}\"
+export PATH=\"${PYTHON_PREFIX_SCRIPTS}:${MC_RTC_SUPERBUILD_PYTHON_BIN}:$PATH\"
+export PYTHONPATH=\"${EXTRA_PYTHONPATH}\${PYTHONPATH:+:$PYTHONPATH}\""
   )
 endif()
 
@@ -240,17 +238,23 @@ if(WITH_ROS_SUPPORT)
   if(NOT "${ID}" STREQUAL "")
     get_property(DIR GLOBAL PROPERTY CATKIN_WORKSPACE_${ID}_DIR)
     if(ROS_IS_ROS2)
-      set(ROS_SETUP_PATH "${DIR}/install/setup${RC_EXT}")
+      set(ROS_SETUP_DIR "${DIR}/install")
       set(FINAL_COMMAND "${FINAL_COMMAND}
 export ROS_LOCALHOST_ONLY=1"
       )
     else()
-      set(ROS_SETUP_PATH "${DIR}/devel/setup${RC_EXT}")
+      set(ROS_SETUP_DIR "${DIR}/devel")
     endif()
     set(FINAL_COMMAND
         "${FINAL_COMMAND}
 export ROS_PARALLEL_JOBS=\"$ENV{ROS_PARALLEL_JOBS}\"
-source ${ROS_SETUP_PATH}
+if [ -n \"\${ZSH_VERSION:-}\" ]; then
+  . \"${ROS_SETUP_DIR}/setup.zsh\"
+elif [ -n \"\${BASH_VERSION:-}\" ]; then
+  . \"${ROS_SETUP_DIR}/setup.bash\"
+else
+  . \"${ROS_SETUP_DIR}/setup.sh\"
+fi
 "
     )
   endif()

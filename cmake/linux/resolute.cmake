@@ -1,5 +1,3 @@
-set(MC_LOG_UI_PYTHON_EXECUTABLE python3)
-set(APT_HAS_PYTHON2_PACKAGES OFF)
 set(ROS_IS_ROS2 ON)
 set(ROS_DISTRO lyrical)
 set(ROS_WORKSPACE_INSTALL_PYTHON_DESTINATION "lib/python3.14/site-packages")
@@ -22,14 +20,15 @@ set(APT_DEPENDENCIES
     ninja-build
     libnotify-dev
 )
-set(PIP_DEPENDENCIES
+set(PYTHON_DEPENDENCIES
     cython
     numpy
+    scipy
     coverage
     setuptools
     pytest
     pyqt5
-    matplotlib
+    ${SUPERBUILD_MATPLOTLIB_REQUIREMENT}
     gitpython
 )
 
@@ -39,14 +38,5 @@ endif()
 if(INSTALL_DOCUMENTATION)
   list(APPEND APT_DEPENDENCIES doxygen doxygen-latex)
 endif()
-
-function(mc_rtc_extra_steps)
-  if(PYTHON_BINDING_BUILD_PYTHON2_AND_PYTHON3 OR PYTHON_BINDING_FORCE_PYTHON2)
-    message(
-      FATAL_ERROR
-        "Python 2 is not supported on Resolute, disable PYTHON_BINDING or enable Python 3 binding only"
-    )
-  endif()
-endfunction()
 
 include(${CMAKE_CURRENT_LIST_DIR}/mc-rtc-mirror.cmake)

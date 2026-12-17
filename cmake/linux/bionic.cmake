@@ -6,19 +6,11 @@ set(APT_DEPENDENCIES
     build-essential
     gfortran
     doxygen
-    cython
     cython3
-    python-pip
-    python3-pip
-    python-nose
     python3-nose
-    python-pytest
     python3-pytest
-    python-numpy
     python3-numpy
-    python-coverage
     python3-coverage
-    python-setuptools
     python3-setuptools
     libeigen3-dev
     doxygen
@@ -29,11 +21,11 @@ set(APT_DEPENDENCIES
     libnanomsg-dev
     libyaml-cpp-dev
     libltdl-dev
-    python-git
-    python-pyqt5
+    python3-git
+    python3-pyqt5
     qt5-default
     libqwt-qt5-dev
-    python-matplotlib
+    python3-matplotlib
     ninja-build
     libnotify-dev
 )

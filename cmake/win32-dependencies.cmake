@@ -100,16 +100,17 @@ else()
   message("-- MinGW install: ${MINGW_PATH}")
 endif()
 
-set(PIP_DEPENDENCIES
+set(PYTHON_DEPENDENCIES
     Cython
     coverage
     nose
     pytest
     numpy
+    scipy
     matplotlib
     pyqt5
 )
-execute_process(COMMAND pip install --user ${PIP_DEPENDENCIES})
+InstallPythonDependencies(${PYTHON_DEPENDENCIES})
 
 AddProject(
   eigen
