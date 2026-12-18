@@ -6,7 +6,7 @@ if(NOT WITH_HRP4CR)
   return()
 endif()
 
-AddCatkinProject(
+AddColconProject(
   hrp4cr_description
   GITHUB_PRIVATE isri-aist/hrp4cr_description
   WORKSPACE data_ws

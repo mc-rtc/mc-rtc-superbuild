@@ -1,22 +1,9 @@
-set(ROS_IS_ROS2 OFF)
-
-if(WITH_ROS_SUPPORT AND DISTRO MATCHES "^(xenial|bionic)$")
-  message(
-    FATAL_ERROR
-      "The distro ROS installation on ${DISTRO} requires Python 2. Disable WITH_ROS_SUPPORT or use a ROS distro that supports Python 3."
-  )
-endif()
-
 if(EXISTS ${PROJECT_SOURCE_DIR}/cmake/linux/${DISTRO}.cmake)
   include(${PROJECT_SOURCE_DIR}/cmake/linux/${DISTRO}.cmake)
 else()
   message(
-    WARNING
-      "Unknown distribution ${DISTRO}. This script will continue assuming you have all system dependencies available already"
-  )
-  message(
-    AUTHOR_WARNING
-      "You can add a file: ${PROJECT_SOURCE_DIR}/cmake/linux/${DISTRO}.cmake to inform this script about the distribution."
+    FATAL_ERROR
+      "Unsupported distribution ${DISTRO}. Supported Ubuntu releases: jammy (22.04, deprecated), noble (24.04), resolute (26.04)."
   )
 endif()
 
@@ -53,33 +40,18 @@ InstallPythonDependencies(${PYTHON_DEPENDENCIES})
 
 if(WITH_ROS_SUPPORT AND ROS_DISTRO)
   if(DPKG)
-    if(DISTRO STREQUAL "buster")
-      InstallPythonDependencies(catkin-tools)
-      unset(PYTHON_CAKTIN_TOOLS)
-    elseif(NOT ROS_IS_ROS2)
-      set(PYTHON_CAKTIN_TOOLS python3-catkin-tools)
-    else()
-      set(PYTHON_CAKTIN_TOOLS python3-colcon-common-extensions)
-    endif()
     set(ROS_APT_DEPENDENCIES
-        ros-${ROS_DISTRO}-ros-base ros-${ROS_DISTRO}-tf2-ros ros-${ROS_DISTRO}-xacro
-        ${PYTHON_CAKTIN_TOOLS} python3-rosdep
-    )
-    if(ROS_IS_ROS2)
-      list(
-        APPEND
-        ROS_APT_DEPENDENCIES
+        ros-${ROS_DISTRO}-ros-base
+        ros-${ROS_DISTRO}-tf2-ros
+        ros-${ROS_DISTRO}-xacro
+        python3-colcon-common-extensions
+        python3-rosdep
         ros-${ROS_DISTRO}-rviz2
         ros-${ROS_DISTRO}-geometry-msgs
         ros-${ROS_DISTRO}-rosidl-default-generators
         ros-${ROS_DISTRO}-rosidl-default-runtime
         ros-${ROS_DISTRO}-rosidl-adapter
-      )
-    else()
-      list(APPEND ROS_APT_DEPENDENCIES ros-${ROS_DISTRO}-common-msgs
-           ros-${ROS_DISTRO}-rosdoc-lite ros-${ROS_DISTRO}-rviz
-      )
-    endif()
+    )
     if(NOT EXISTS /etc/apt/sources.list.d/ros-latest.list
        AND NOT EXISTS /etc/apt/sources.list.d/ros2.sources
     )
@@ -91,31 +63,18 @@ if(WITH_ROS_SUPPORT AND ROS_DISTRO)
       if(BASH_FAILED)
         message(FATAL_ERROR "Failed to create /etc/apt/sources.list.d")
       endif()
-      if(ROS_IS_ROS2)
-        execute_process(
-          COMMAND
-            bash -c
-            "sudo curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key -o /usr/share/keyrings/ros-archive-keyring.gpg"
-        )
-      else()
-        execute_process(
-          COMMAND
-            bash -c
-            "curl -s https://raw.githubusercontent.com/ros/rosdistro/master/ros.asc | sudo apt-key add -"
-          RESULT_VARIABLE BASH_FAILED
-          OUTPUT_QUIET ERROR_QUIET
-        )
-      endif()
+      execute_process(
+        COMMAND
+          bash -c
+          "sudo curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key -o /usr/share/keyrings/ros-archive-keyring.gpg"
+        RESULT_VARIABLE BASH_FAILED
+      )
       if(BASH_FAILED)
         message(FATAL_ERROR "Failed to add ROS signing key")
       endif()
-      if(ROS_IS_ROS2)
-        set(ROS_MIRROR
-            "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] http://packages.ros.org/ros2/ubuntu"
-        )
-      else()
-        set(ROS_MIRROR "deb http://packages.ros.org/ros/ubuntu")
-      endif()
+      set(ROS_MIRROR
+          "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] http://packages.ros.org/ros2/ubuntu"
+      )
       execute_process(
         COMMAND
           sudo bash -c

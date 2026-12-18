@@ -32,10 +32,8 @@ set(SUPERBUILD_MATPLOTLIB_REQUIREMENT matplotlib)
 if(WITH_ROS_SUPPORT OR USE_MC_RTC_APT_MIRROR)
   list(APPEND PYTHON_VENV_OPTIONS --system-site-packages)
   if(CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux")
-    if(EXISTS "/etc/debian_version")
-      # The apt package's .pth file registers its own mpl_toolkits namespace.
-      unset(SUPERBUILD_MATPLOTLIB_REQUIREMENT)
-    endif()
+    # The apt package's .pth file registers its own mpl_toolkits namespace.
+    unset(SUPERBUILD_MATPLOTLIB_REQUIREMENT)
     # Keep NumPy compatible with extensions built against the Ubuntu packages.
     if(DISTRO STREQUAL "jammy")
       set(SUPERBUILD_NUMPY_REQUIREMENT "numpy<1.25")

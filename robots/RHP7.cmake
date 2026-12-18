@@ -4,7 +4,7 @@ if(NOT WITH_RHP7)
   return()
 endif()
 
-AddCatkinProject(
+AddColconProject(
   rhp7_description
   GITHUB_PRIVATE isri-aist/rhp7_description
   GIT_TAG origin/main

@@ -4,7 +4,7 @@ if(NOT WITH_Sawyer)
   return()
 endif()
 
-AddCatkinProject(
+AddColconProject(
   sawyer_description
   GITHUB jrl-umi3218/sawyer_robot
   GIT_TAG origin/master

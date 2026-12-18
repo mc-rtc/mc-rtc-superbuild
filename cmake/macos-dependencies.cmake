@@ -24,15 +24,7 @@ set(BREW_DEPENDENCIES
 if(BUILD_BENCHMARKS)
   list(APPEND BREW_DEPENDENCIES google-benchmark)
 endif()
-set(PYTHON_DEPENDENCIES
-    coverage
-    nose
-    pytest
-    matplotlib
-    cython
-    numpy
-    scipy
-)
+set(PYTHON_DEPENDENCIES coverage nose pytest matplotlib numpy scipy)
 if(WITH_ROS_SUPPORT AND NOT DEFINED ENV{ROS_DISTRO})
   message(
     FATAL_ERROR

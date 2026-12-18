@@ -4,8 +4,8 @@ if(NOT WITH_ROS2_CONTROL_DRIVER)
   return()
 endif()
 
-if(NOT WITH_ROS_SUPPORT OR NOT ROS_IS_ROS2)
-  message(FATAL_ERROR "ROS 2 support is required to build ros2_control_driver")
+if(NOT WITH_ROS_SUPPORT)
+  message(FATAL_ERROR "ROS support is required to build ros2_control_driver")
 endif()
 
 if(NOT WITH_URI)

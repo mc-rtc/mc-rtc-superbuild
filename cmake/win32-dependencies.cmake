@@ -101,7 +101,6 @@ else()
 endif()
 
 set(PYTHON_DEPENDENCIES
-    Cython
     coverage
     nose
     pytest

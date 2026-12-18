@@ -22,17 +22,13 @@ AddProject(
   DEPENDS fri
 )
 
-if(ROS_IS_ROS2)
-  AddCatkinProject(
-    lbr_fri_ros2_stack
-    GITHUB lbr-stack/lbr_fri_ros2_stack
-    GIT_TAG origin/${ROS_DISTRO}
-    WORKSPACE data_ws
-    DEPENDS lbr_fri_idl INSTALL_DEPENDENCIES
-  )
-else() # ROS1
-  message(ERROR "KUKA description is not supported on ROS1.")
-endif()
+AddColconProject(
+  lbr_fri_ros2_stack
+  GITHUB lbr-stack/lbr_fri_ros2_stack
+  GIT_TAG origin/${ROS_DISTRO}
+  WORKSPACE data_ws
+  DEPENDS lbr_fri_idl INSTALL_DEPENDENCIES
+)
 
 AddProject(
   mc_kuka_fri

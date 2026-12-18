@@ -8,11 +8,11 @@ if(NOT WITH_Kinova AND NOT WITH_KORTEX_DRIVER)
 endif()
 
 if(WITH_Kinova)
-  if(NOT WITH_ROS_SUPPORT OR NOT ROS_IS_ROS2)
-    message(FATAL_ERROR "ROS2 support is required to use the Kinova robot")
+  if(NOT WITH_ROS_SUPPORT)
+    message(FATAL_ERROR "ROS support is required to use the Kinova robot")
   endif()
 
-  AddCatkinProject(
+  AddColconProject(
     ros_kortex
     GITHUB Kinovarobotics/ros2_kortex
     GIT_TAG origin/${ROS_DISTRO}

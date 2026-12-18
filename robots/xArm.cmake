@@ -14,7 +14,7 @@ if(WITH_XARM)
     set(XARM_ROS2_BRANCH "rolling")
   endif()
 
-  AddCatkinProject(
+  AddColconProject(
     xarm_ros2
     GITHUB xArm-Developer/xarm_ros2
     GIT_TAG origin/${XARM_ROS2_BRANCH}

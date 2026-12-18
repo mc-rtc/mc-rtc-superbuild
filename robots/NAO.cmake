@@ -4,7 +4,7 @@ if(NOT WITH_NAO)
   return()
 endif()
 
-AddCatkinProject(
+AddColconProject(
   nao_description
   GITHUB jrl-umi3218/nao_description
   GIT_TAG origin/master

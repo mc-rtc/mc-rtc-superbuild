@@ -62,25 +62,16 @@ if(WITH_UR10
    OR WITH_UR5E
    OR WITH_UR3E
 )
-  if(ROS_IS_ROS2)
-    AddCatkinProject(
-      ur_description
-      GITHUB UniversalRobots/Universal_Robots_ROS2_Description
-      GIT_TAG origin/${ROS_DISTRO}
-      WORKSPACE data_ws
-    )
-  else() # ROS1
-    AddCatkinProject(
-      ur_description
-      GITHUB ros-industrial/universal_robot
-      GIT_TAG noetic-devel/ur_description
-      WORKSPACE data_ws
-    )
-  endif()
+  AddColconProject(
+    ur_description
+    GITHUB UniversalRobots/Universal_Robots_ROS2_Description
+    GIT_TAG origin/${ROS_DISTRO}
+    WORKSPACE data_ws
+  )
 endif()
 
 if(WITH_UR10)
-  AddCatkinProject(
+  AddColconProject(
     mc_ur10_description
     GITHUB isri-aist/mc_ur10_description
     GIT_TAG origin/main
@@ -96,7 +87,7 @@ if(WITH_UR10)
 endif()
 
 if(WITH_UR5E)
-  AddCatkinProject(
+  AddColconProject(
     mc_ur5e_description
     GITHUB isri-aist/mc_ur5e_description
     GIT_TAG origin/main
@@ -112,7 +103,7 @@ if(WITH_UR5E)
 endif()
 
 if(WITH_UR3E)
-  AddCatkinProject(
+  AddColconProject(
     mc_ur3e_description
     GITHUB isri-aist/mc_ur3e_description
     GIT_TAG origin/main

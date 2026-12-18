@@ -4,7 +4,7 @@ if(NOT WITH_Revo2)
   return()
 endif()
 
-AddCatkinProject(
+AddColconProject(
   revo2_description
   GITHUB isri-aist/revo2_description
   GIT_TAG origin/main

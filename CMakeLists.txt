@@ -68,11 +68,6 @@ if(CCACHE_PROGRAM)
   set(CMAKE_CXX_COMPILER_LAUNCHER ${CMAKE_COMMAND} -E env ${ccacheEnv}
                                   ${CCACHE_PROGRAM}
   )
-  if(${CYTHON_USE_CCACHE})
-    # Define a compiler launcher for cython This is not supported by default, in our
-    # tools we will need to explicitely use it in cython's setup.py
-    set(CYTHON_C_COMPILER_LAUNCHER ${CCACHE_PROGRAM})
-  endif()
 endif()
 # For ccache >= 4.8 (from ubuntu noble) cmake-format off if(CCACHE_PROGRAM)
 # message(NOTICE "Selected CCache: ${CCACHE_PROGRAM}") # path is
@@ -234,17 +229,13 @@ export PYTHONPATH=\"${EXTRA_PYTHONPATH}\${PYTHONPATH:+:$PYTHONPATH}\""
 endif()
 
 if(WITH_ROS_SUPPORT)
-  get_property(ID GLOBAL PROPERTY PREVIOUS_CATKIN_WORKSPACE)
+  get_property(ID GLOBAL PROPERTY PREVIOUS_COLCON_WORKSPACE)
   if(NOT "${ID}" STREQUAL "")
-    get_property(DIR GLOBAL PROPERTY CATKIN_WORKSPACE_${ID}_DIR)
-    if(ROS_IS_ROS2)
-      set(ROS_SETUP_DIR "${DIR}/install")
-      set(FINAL_COMMAND "${FINAL_COMMAND}
+    get_property(DIR GLOBAL PROPERTY COLCON_WORKSPACE_${ID}_DIR)
+    set(ROS_SETUP_DIR "${DIR}/install")
+    set(FINAL_COMMAND "${FINAL_COMMAND}
 export ROS_LOCALHOST_ONLY=1"
-      )
-    else()
-      set(ROS_SETUP_DIR "${DIR}/devel")
-    endif()
+    )
     set(FINAL_COMMAND
         "${FINAL_COMMAND}
 export ROS_PARALLEL_JOBS=\"$ENV{ROS_PARALLEL_JOBS}\"

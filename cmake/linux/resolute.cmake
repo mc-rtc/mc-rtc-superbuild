@@ -1,4 +1,3 @@
-set(ROS_IS_ROS2 ON)
 set(ROS_DISTRO lyrical)
 set(ROS_WORKSPACE_INSTALL_PYTHON_DESTINATION "lib/python3.14/site-packages")
 set(APT_DEPENDENCIES
@@ -21,7 +20,6 @@ set(APT_DEPENDENCIES
     libnotify-dev
 )
 set(PYTHON_DEPENDENCIES
-    cython
     numpy
     scipy
     coverage

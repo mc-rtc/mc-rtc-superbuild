@@ -5,24 +5,25 @@ with section("parse"):
 
   # Specify structure for custom cmake functions
   additional_commands = {
-    'CreateCatkinWorkspace': {
-      'flags': [ "CATKIN_MAKE", "CATKIN_BUILD" ],
+    'CreateColconWorkspace': {
       'kwargs': {
         "ID": 1,
         "DIR": 1,
+        "LEGACY_DIR": 1,
         "WORKSPACE": 1,
-        "CATKIN_BUILD_ARGS": "*",
+        "COLCON_BUILD_ARGS": "*",
+        "COLCON_SKIP_PACKAGES": "*",
         "PARALLEL_JOBS": 1
       }
     },
-    'AddCatkinProject': {
+    'AddColconProject': {
       'pargs': 1,
-      'flags': [ "CAKIN_MAKE", "CATKIN_BUILD" ],
       'kwargs': {
         "ID": 1,
         "DIR": 1,
         "WORKSPACE": 1,
-        "CATKIN_BUILD_ARGS": "*",
+        "COLCON_BUILD_ARGS": "*",
+        "COLCON_SKIP_PACKAGES": "*",
         # Same options as AddProject
         "APT_PACKAGES": "*",
         "APT_DEPENDENCIES": "*",
@@ -65,12 +66,11 @@ with section("parse"):
     'AppendROSWorkspace': {},
     'AptInstall': {},
     'AptInstallNow': {},
-    'ConfigureSkipList': {},
     'DownloadFile': {},
     'InstallPythonDependencies': {},
     'PrefixRequireSudo': {},
     '_PutSourceInformationInCache': {},
-    'SetCatkinDependencies': {},
+    'SetColconDependencies': {},
     'SetupMcRtcMirror': {},
     'SetupSourceMonitor': {},
     'GetCommandPrefix': {}

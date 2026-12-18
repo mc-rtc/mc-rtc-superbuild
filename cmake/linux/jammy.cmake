@@ -1,4 +1,7 @@
-set(ROS_IS_ROS2 ON)
+message(
+  DEPRECATION
+    "Ubuntu 22.04 (jammy) standard support ends in April 2027. Support for it will be dropped from mc-rtc-superbuild; please migrate to Ubuntu 24.04 or later."
+)
 set(ROS_DISTRO humble)
 set(ROS_WORKSPACE_INSTALL_PYTHON_DESTINATION "lib/python3.10/site-packages")
 set(APT_DEPENDENCIES

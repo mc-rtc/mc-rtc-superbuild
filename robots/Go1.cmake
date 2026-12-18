@@ -4,7 +4,7 @@ if(NOT WITH_GO1)
   return()
 endif()
 
-AddCatkinProject(
+AddColconProject(
   mc_go1_description
   GITHUB jrl-umi3218/mc_go1_description
   GIT_TAG origin/main
