@@ -14,9 +14,16 @@ else
   fi
 fi
 
-if ! command -v lsb_release > /dev/null || [ "$(lsb_release -si)" != "Ubuntu" ]
+if [ ! -r /etc/os-release ]
 then
-  echo "Only Ubuntu 22.04 or later is supported"
+  echo "Cannot detect Linux distribution: /etc/os-release is missing or unreadable" >&2
+  exit 1
+fi
+
+. /etc/os-release
+if [ "${ID:-}" != "ubuntu" ]
+then
+  echo "Only Ubuntu 22.04 or later is supported" >&2
   exit 1
 fi
 
