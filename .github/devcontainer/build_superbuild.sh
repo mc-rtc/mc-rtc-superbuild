@@ -46,6 +46,6 @@ sudo rm -rf /var/lib/apt/lists/*
 # as it does not support COPY instructions with directories that do not exist
 mkdir -p ${WORKSPACE_DEVEL_DIR}/catkin_ws/install \
     ${WORKSPACE_DEVEL_DIR}/catkin_data_ws/install \
-    "${WORKSPACE_BUILD_DIR}/superbuild/.venv"
+    "${WORKSPACE_INSTALL_DIR}"
 
 echo "SUPERBUILD: Build completed. All files preserved for multi-stage Docker build."

@@ -18,7 +18,7 @@ There are two main ways to use the superbuild:
     - Less space required. If a dependency / tool already exists it needs not be reinstalled
     - Access to your full system, including all available tools, packages and devices
   - **Drawbacks:**
-    - Superbuild projects can be installed into a local `CMAKE_INSTALL_PREFIX` (recommended). Python prerequisites go in a build-local virtual environment, but apt and ROS dependencies can still be installed system-wide. Removing a system package can break an existing superbuild installation.
+    - Superbuild projects can be installed into a local `CMAKE_INSTALL_PREFIX` (recommended). Python prerequisites go in an install-prefix virtual environment, but apt and ROS dependencies can still be installed system-wide. Removing a system package can break an existing superbuild installation.
 
 If reproducibility is your main concern, you might want to use [Nix](https://nix.dev) instead. Please refer to [mc-rtc's nixpkg repository](https://mc-rtc.github.io/nixpkgs/) for documentation.
 
@@ -43,11 +43,11 @@ git clone https://github.com/mc-rtc/mc-rtc-superbuild
 - on macOS: `./mc-rtc-superbuild/utils/bootstrap-macos.sh`
 - on Windows: install Python 3 and [uv](https://docs.astral.sh/uv/getting-started/installation/) and make them available on `PATH`.
 
-CMake uses uv to create and reuse `.venv` in the superbuild's binary directory. No manual activation is needed to configure or build. ROS and apt-mirror builds use the distro Python with access to system site packages so they can load apt-installed modules. Other builds can select a base interpreter with `MC_RTC_SUPERBUILD_BASE_PYTHON`. To use a custom package index, configure uv (for example with `UV_INDEX_URL`); it does not read pip's configuration.
+CMake uses uv to create and reuse a virtual environment at `CMAKE_INSTALL_PREFIX/lib/mc-rtc-superbuild/python-venv` by default. Set `MC_RTC_SUPERBUILD_PYTHON_VENV` to use another persistent, writable path. No manual activation is needed to configure or build. ROS and apt-mirror builds use the distro Python with access to system site packages so they can load apt-installed modules. Other builds can select a base interpreter with `MC_RTC_SUPERBUILD_BASE_PYTHON`. Builds sharing a virtual environment must use compatible Python and ROS settings. To use a custom package index, configure uv (for example with `UV_INDEX_URL`); it does not read pip's configuration.
 
-When upgrading an existing build, rerun CMake configuration before rebuilding. If a child build still points to a different Python, configure it from a fresh build directory. Python 2 and Python user-site installs are no longer supported; remove any options enabling them from the CMake cache. Keep the new `.venv` as long as you use the installed Python launchers, which reference it.
+When upgrading an existing build or changing the venv path, rerun CMake configuration before rebuilding. If a child build still points to a different Python, configure it from a fresh build directory and reinstall its Python launchers. Python 2 and Python user-site installs are no longer supported; remove any options enabling them from the CMake cache. Keep the virtual environment as long as you use the installed Python launchers, which reference its absolute path. If it is outside the install prefix, include it separately when packaging or copying the installation.
 
-After installation, source `setup_mc_rtc.sh` from your install prefix to use the bindings and tools in a fresh shell. On Windows with the default environment setup enabled, open a fresh PowerShell and activate the build's `.venv\Scripts\Activate.ps1` to use the selected Python interactively. If ROS-provided pytest plugins conflict with the environment, set `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` before running the build, as in the Ubuntu CI workflow.
+After installation, source `setup_mc_rtc.sh` from your install prefix to use the bindings and tools in a fresh shell. On Windows with the default environment setup enabled, open a fresh PowerShell and activate `<venv>\Scripts\Activate.ps1` to use the selected Python interactively. If ROS-provided pytest plugins conflict with the environment, set `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` before running the build, as in the Ubuntu CI workflow.
 
 Usage
 --
@@ -249,6 +249,7 @@ The following CMake options can be passed:
 | `PYTHON_BINDING` | `ON` | Build mc_rtc Python bindings |
 | `WITH_MC_LOG_UI` | `ON` | Install standalone `mc_log_ui` with native, source-built mc_rtc Python bindings |
 | `MC_RTC_SUPERBUILD_BASE_PYTHON` | Detected system Python 3 | Base interpreter for uv's virtual environment; ROS/apt-mirror builds on Linux use `/usr/bin/python3` |
+| `MC_RTC_SUPERBUILD_PYTHON_VENV` | `CMAKE_INSTALL_PREFIX/lib/mc-rtc-superbuild/python-venv` | Persistent location for the Python virtual environment |
 | `SOURCE_DESTINATION` | | If defined, projects will be cloned into this folder otherwise the `src` sub-folder in the superproject build directory is chosen |
 | `BUILD_DESTINATION` | | If defined, projects will be build in this folder otherwise the `build` sub-folder in the superproject build directory is chosen |
 | `LINK_BUILD_AND_SRC` | `ON` | Create a `build` symbolic link to the build folder in the source folder and a `to-src` symbolic link to the source folder in the build folder |

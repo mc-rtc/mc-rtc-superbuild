@@ -71,7 +71,15 @@ execute_process(
   OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY
 )
 
-set(MC_RTC_SUPERBUILD_PYTHON_VENV "${PROJECT_BINARY_DIR}/.venv")
+set(MC_RTC_SUPERBUILD_PYTHON_VENV
+    ""
+    CACHE PATH "Python virtual environment location (empty uses the install prefix)"
+)
+if(MC_RTC_SUPERBUILD_PYTHON_VENV STREQUAL "")
+  set(MC_RTC_SUPERBUILD_PYTHON_VENV
+      "${CMAKE_INSTALL_PREFIX}/lib/mc-rtc-superbuild/python-venv"
+  )
+endif()
 if(WIN32)
   set(MC_RTC_SUPERBUILD_PYTHON_BIN "${MC_RTC_SUPERBUILD_PYTHON_VENV}/Scripts")
   set(MC_RTC_SUPERBUILD_DEFAULT_PYTHON "${MC_RTC_SUPERBUILD_PYTHON_BIN}/python.exe")
@@ -106,7 +114,7 @@ if(NOT VENV_RESULT STREQUAL "0"
 )
   message(
     FATAL_ERROR
-      "Existing environment ${MC_RTC_SUPERBUILD_PYTHON_VENV} is incompatible with the selected Python or ROS/apt options. Use another build directory or remove that environment and reconfigure."
+      "Existing environment ${MC_RTC_SUPERBUILD_PYTHON_VENV} is incompatible with the selected Python or ROS/apt options. Select another environment or remove it and reconfigure."
   )
 endif()
 message(STATUS "Using superbuild Python: ${MC_RTC_SUPERBUILD_DEFAULT_PYTHON}")

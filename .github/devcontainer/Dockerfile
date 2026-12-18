@@ -368,7 +368,6 @@ ARG WORKSPACE_BUILD_DIR
 
 # about 1.5Gb
 COPY --chown=vscode:vscode --from=build ${WORKSPACE_INSTALL_DIR} ${WORKSPACE_INSTALL_DIR}
-COPY --chown=vscode:vscode --from=build ${WORKSPACE_BUILD_DIR}/superbuild/.venv ${WORKSPACE_BUILD_DIR}/superbuild/.venv
 # About 800Mb
 COPY --chown=vscode:vscode --from=build ${WORKSPACE_DEVEL_DIR}/catkin_ws/install ${WORKSPACE_DEVEL_DIR}/catkin_ws/install
 # Depends on the robots involved, can be up to several Gb (e.g with RHPS1)
