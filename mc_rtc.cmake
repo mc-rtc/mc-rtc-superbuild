@@ -136,7 +136,7 @@ AddProject(
 AddProject(
   RBDyn
   GITHUB jrl-umi3218/RBDyn
-  GIT_TAG origin/nix-nanobind
+  GIT_TAG origin/master
   DEPENDS SpaceVecAlg
   APT_PACKAGES librbdyn-dev
 )
