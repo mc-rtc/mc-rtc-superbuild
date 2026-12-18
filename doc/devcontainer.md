@@ -183,7 +183,6 @@ By default the following folders are mounted within the container:
             ],
             "cacheVariables": {
                 "PYTHON_BINDING": "OFF",
-                "NANOBIND_BINDINGS": "ON"
             }
         }
     ],

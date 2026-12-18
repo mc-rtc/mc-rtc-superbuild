@@ -51,7 +51,6 @@ set(BUILD_PARALLEL_JOBS
 # ######################################################################################
 option(PYTHON_BINDING "Generate Python binding" ON)
 option(WITH_MC_LOG_UI "Install standalone mc_log_ui with the Python bindings" ON)
-option(NANOBIND_BINDINGS "Generate nanobind binding" ${PYTHON_BINDING})
 
 # ######################################################################################
 # -- Clone destination -- #
