@@ -535,8 +535,8 @@ This is likely a conflict between different extensions."
       set(PYTHON_DEPENDENCY_OPTION --no-deps)
     endif()
     set(INSTALL_COMMAND
-        ${COMMAND_PREFIX} "${MC_RTC_SUPERBUILD_UV}" pip install --python
-        "${MC_RTC_SUPERBUILD_DEFAULT_PYTHON}" --no-python-downloads
+        ${COMMAND_PREFIX} "${MC_RTC_SUPERBUILD_UV}" pip install --link-mode=copy
+        --python "${MC_RTC_SUPERBUILD_DEFAULT_PYTHON}" --no-python-downloads
         --no-build-isolation --prefix "${INSTALL_PREFIX}" ${PYTHON_DEPENDENCY_OPTION}
         "${PYTHON_SOURCE_DIR}"
     )

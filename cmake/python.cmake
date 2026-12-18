@@ -127,8 +127,10 @@ set(SUPERBUILD_PYTHON_CMAKE_ARGS
 function(InstallPythonDependencies)
   if(INSTALL_SYSTEM_DEPENDENCIES AND ARGC)
     execute_process(
-      COMMAND "${MC_RTC_SUPERBUILD_UV}" pip install --no-python-downloads --python
-              "${MC_RTC_SUPERBUILD_DEFAULT_PYTHON}" ${ARGV} COMMAND_ERROR_IS_FATAL ANY
+      COMMAND
+        "${MC_RTC_SUPERBUILD_UV}" pip install --link-mode=copy --no-python-downloads
+        --python "${MC_RTC_SUPERBUILD_DEFAULT_PYTHON}" ${ARGV} COMMAND_ERROR_IS_FATAL
+        ANY
     )
   endif()
 endfunction()

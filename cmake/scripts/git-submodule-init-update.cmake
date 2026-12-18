@@ -314,7 +314,6 @@ else()
   set(COMMIT_MSG "${COMMIT_MSG}Updated submodule\n\n${GIT_COMMIT_EXTRA_MSG}")
 endif()
 set(COMMIT_MSG "${COMMIT_MSG}${COMMIT_EXTRA_MSG}")
-message(WARNING "commit_msg: ${COMMIT_MSG}")
 
 message(
   STATUS "Committing changes to submodule '${TARGET_FOLDER}' in '${SOURCE_DESTINATION}'"

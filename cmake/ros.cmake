@@ -69,9 +69,9 @@ function(CreateColconWorkspace)
     set(LEGACY_DIR "${SOURCE_DESTINATION}/${CC_WORKSPACE_ARGS_LEGACY_DIR}")
     warnlegacyworkspace("${LEGACY_DIR}" "${DIR}")
   endif()
-  AppendROSWorkspace("${DIR}/install" "${DIR}/src")
   set(STAMP_DIR "${PROJECT_BINARY_DIR}/colcon-stamps/")
   GetCommandPrefix(COMMAND_PREFIX "${STAMP_DIR}/cmake-prefix.cmake")
+  AppendROSWorkspace("${DIR}/install" "${DIR}/src")
 
   # Handle number of build cores
   set(EFFECTIVE_PARALLEL_JOBS 0)
