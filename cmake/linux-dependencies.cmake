@@ -1,5 +1,11 @@
 set(ROS_IS_ROS2 OFF)
-set(APT_HAS_PYTHON2_PACKAGES ON)
+
+if(WITH_ROS_SUPPORT AND DISTRO MATCHES "^(xenial|bionic)$")
+  message(
+    FATAL_ERROR
+      "The distro ROS installation on ${DISTRO} requires Python 2. Disable WITH_ROS_SUPPORT or use a ROS distro that supports Python 3."
+  )
+endif()
 
 if(EXISTS ${PROJECT_SOURCE_DIR}/cmake/linux/${DISTRO}.cmake)
   include(${PROJECT_SOURCE_DIR}/cmake/linux/${DISTRO}.cmake)
@@ -30,24 +36,26 @@ endif()
 
 find_program(DPKG dpkg)
 if(DPKG)
+  if(INSTALL_SYSTEM_DEPENDENCIES AND NOT SUPERBUILD_MATPLOTLIB_REQUIREMENT)
+    list(APPEND APT_DEPENDENCIES python3-matplotlib)
+  endif()
   if(APT_DEPENDENCIES)
     list(APPEND APT_DEPENDENCIES curl git)
     AptInstall(${APT_DEPENDENCIES})
   endif()
 endif()
 
-message(STATUS "Installing pip dependencies ${PIP_DEPENDENCIES}")
-execute_process(COMMAND pip install ${PIP_DEPENDENCIES})
+if(COMMAND mc_rtc_extra_steps)
+  mc_rtc_extra_steps()
+endif()
+
+InstallPythonDependencies(${PYTHON_DEPENDENCIES})
 
 if(WITH_ROS_SUPPORT AND ROS_DISTRO)
   if(DPKG)
-    if(${DISTRO} STREQUAL "buster")
-      # XXX: Temporarely install catkin_tools with PIP instead of APT due to
-      # https://robotics.stackexchange.com/questions/101172/cannot-install-catkin-tools-on-debian-buster-due-to-python-version-requirement
-      # set(PYTHON_CAKTIN_TOOLS catkin_tools)
-      execute_process(COMMAND pip install --user ${PIP_DEPENDENCIES})
-    elseif("${ROS_DISTRO}" STREQUAL "kinetic" OR "${ROS_DISTRO}" STREQUAL "melodic")
-      set(PYTHON_CAKTIN_TOOLS python-catkin-tools)
+    if(DISTRO STREQUAL "buster")
+      InstallPythonDependencies(catkin-tools)
+      unset(PYTHON_CAKTIN_TOOLS)
     elseif(NOT ROS_IS_ROS2)
       set(PYTHON_CAKTIN_TOOLS python3-catkin-tools)
     else()
@@ -72,7 +80,9 @@ if(WITH_ROS_SUPPORT AND ROS_DISTRO)
            ros-${ROS_DISTRO}-rosdoc-lite ros-${ROS_DISTRO}-rviz
       )
     endif()
-    if(NOT EXISTS /etc/apt/sources.list.d/ros-latest.list)
+    if(NOT EXISTS /etc/apt/sources.list.d/ros-latest.list
+       AND NOT EXISTS /etc/apt/sources.list.d/ros2.sources
+    )
       message(STATUS "Adding ROS APT mirror for your system")
       execute_process(
         COMMAND sudo ${CMAKE_COMMAND} -E make_directory /etc/apt/sources.list.d
@@ -117,19 +127,21 @@ if(WITH_ROS_SUPPORT AND ROS_DISTRO)
       endif()
     endif()
     AptInstall(${ROS_APT_DEPENDENCIES})
-    if(NOT DEFINED ENV{ROS_DISTRO})
-      set(ENV{PATH} "/opt/ros/${ROS_DISTRO}/bin:$ENV{PATH}")
-      set(ENV{LD_LIBRARY_PATH}
-          "/opt/ros/${ROS_DISTRO}/lib:/opt/ros/${ROS_DISTRO}/lib/x86_64-linux-gnu:$ENV{LD_LIBRARY_PATH}"
-      )
+    if(NOT DEFINED ENV{ROS_DISTRO} OR "$ENV{ROS_DISTRO}" STREQUAL "")
       set(ENV{ROS_DISTRO} ${ROS_DISTRO})
       set(ENV{ROS_ETC_DIR} /opt/ros/${ROS_DISTRO}/etc/ros)
       set(ENV{ROS_ROOT} /opt/ros/${ROS_DISTRO}/share/ros)
+    endif()
+    # ROS packages are installed at the end of configuration, after these paths are set.
+    if("$ENV{ROS_DISTRO}" STREQUAL "${ROS_DISTRO}")
+      prependrosenvpath(PATH "/opt/ros/${ROS_DISTRO}/bin")
+      prependrosenvpath(LD_LIBRARY_PATH "/opt/ros/${ROS_DISTRO}/lib/x86_64-linux-gnu")
+      prependrosenvpath(LD_LIBRARY_PATH "/opt/ros/${ROS_DISTRO}/lib")
       execute_process(
-        COMMAND python -c
+        COMMAND "${MC_RTC_SUPERBUILD_DEFAULT_PYTHON}" -c
                 "import sys; print(f'{sys.version_info[0]}.{sys.version_info[1]}')"
         OUTPUT_VARIABLE PYTHON_VERSION
-        OUTPUT_STRIP_TRAILING_WHITESPACE
+        OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY
       )
       set(ENV{ROS_PYTHON_VERSION} ${PYTHON_VERSION})
       AppendROSWorkspace(/opt/ros/${ROS_DISTRO} /opt/ros/${ROS_DISTRO}/share/)
@@ -146,8 +158,4 @@ if(WITH_ROS_SUPPORT AND ROS_DISTRO)
       )
     endif()
   endif()
-endif()
-
-if(COMMAND mc_rtc_extra_steps)
-  mc_rtc_extra_steps()
 endif()

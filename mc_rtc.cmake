@@ -31,6 +31,12 @@ if(WITH_ROS_SUPPORT)
 endif()
 
 AddProject(
+  nanoeigenpy
+  GITHUB Simple-Robotics/nanoeigenpy
+  GIT_TAG origin/main
+)
+
+AddProject(
   ndcurves
   GITHUB loco-3d/ndcurves
   GIT_TAG v2.0.0
@@ -56,43 +62,35 @@ AddProject(
   APT_PACKAGES libstate-observation-dev
 )
 
-if(PYTHON_BINDING)
-  AddProject(
-    Eigen3ToPython
-    GITHUB jrl-umi3218/Eigen3ToPython
-    GIT_TAG origin/master
-    CMAKE_ARGS -DPIP_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}
-    APT_PACKAGES python-eigen python3-eigen
-  )
-  list(APPEND SpaceVecAlg_DEPENDS Eigen3ToPython)
-endif()
-
 AddProject(
   SpaceVecAlg
   GITHUB jrl-umi3218/SpaceVecAlg
   GIT_TAG origin/master
-  CMAKE_ARGS -DPython3_EXECUTABLE=${MC_RTC_SUPERBUILD_DEFAULT_PYTHON}
-  DEPENDS ${SpaceVecAlg_DEPENDS}
-  APT_PACKAGES libspacevecalg-dev python-spacevecalg python3-spacevecalg
+  DEPENDS nanoeigenpy
+  APT_PACKAGES libspacevecalg-dev
 )
 
 AddProject(
   sch-core
   GITHUB jrl-umi3218/sch-core
   GIT_TAG origin/master
-  CMAKE_ARGS -DCMAKE_CXX_STANDARD=11
   APT_PACKAGES libsch-core-dev
 )
 
 set(QHULL_DEPENDS "")
 set(QHULL_CMAKE_ARGS "-DUSE_SYSTEM_QHULL=${USE_SYSTEM_QHULL}")
+set(MESH_SAMPLING_APT_DEPENDENCIES libgtest-dev libassimp-dev)
+if(USE_SYSTEM_QHULL)
+  list(APPEND MESH_SAMPLING_APT_DEPENDENCIES libqhull-dev)
+endif()
 if(NOT USE_SYSTEM_QHULL)
+  # Needed if building in C++20
   AddProject(
     qhull
     GITHUB qhull/qhull
     GIT_TAG d1c2fc0caa5f644f3a0f220290d4a868c68ed4f6
-    CMAKE_ARGS -DCMAKE_CXX_STANDARD=20 -DCMAKE_CXX_STANDARD_REQUIRED=ON
-                                       -DBUILD_SHARED_LIBS=ON -DBUILD_STATIC_LIBS=ON
+    CMAKE_ARGS -DCMAKE_CXX_STANDARD_REQUIRED=ON -DBUILD_SHARED_LIBS=ON
+                                                -DBUILD_STATIC_LIBS=ON
   )
   set(QHULL_DEPENDS qhull)
   list(APPEND QHULL_CMAKE_ARGS "-DQHULL_ROOT=${CMAKE_INSTALL_PREFIX}"
@@ -118,28 +116,29 @@ AddProject(
   GITHUB jrl-umi3218/mesh_sampling
   GIT_TAG origin/master
   APT_PACKAGES libmesh-sampling-dev
-  APT_DEPENDENCIES libgtest-dev libassimp-dev
+  APT_DEPENDENCIES ${MESH_SAMPLING_APT_DEPENDENCIES}
   CMAKE_ARGS ${MESH_SAMPLING_ARGS} ${QHULL_CMAKE_ARGS}
   DEPENDS ${QHULL_DEPENDS}
 )
 
-if(PYTHON_BINDING)
-  AddProject(
-    sch-core-python
-    GITHUB jrl-umi3218/sch-core-python
-    GIT_TAG origin/master
-    CMAKE_ARGS -DPIP_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}
-    DEPENDS sch-core SpaceVecAlg
-    APT_PACKAGES python-sch-core python3-sch-core
-  )
-endif()
+# Unused and still cython
+# if(PYTHON_BINDING)
+#   AddProject(
+#     sch-core-python
+#     GITHUB jrl-umi3218/sch-core-python
+#     GIT_TAG origin/master
+#     CMAKE_ARGS -DPIP_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}
+#     DEPENDS sch-core SpaceVecAlg
+#     APT_PACKAGES python-sch-core python3-sch-core
+#   )
+# endif()
 
 AddProject(
   RBDyn
   GITHUB jrl-umi3218/RBDyn
   GIT_TAG origin/master
   DEPENDS SpaceVecAlg
-  APT_PACKAGES librbdyn-dev python-rbdyn python3-rbdyn
+  APT_PACKAGES librbdyn-dev
 )
 
 if(EMSCRIPTEN)
@@ -157,7 +156,7 @@ AddProject(
   GIT_TAG origin/master
   NO_NINJA NO_COLOR
   CMAKE_ARGS ${USE_F2C_ARGS}
-  APT_PACKAGES libeigen-qld-dev python-eigen-qld python3-eigen-qld
+  APT_PACKAGES libeigen-qld-dev
 )
 
 AddProject(
@@ -186,15 +185,16 @@ set(Tasks_DEPENDS RBDyn eigen-qld sch-core)
 if(WITH_LSSOL)
   list(APPEND Tasks_DEPENDS eigen-lssol)
 endif()
-if(PYTHON_BINDING)
-  list(APPEND Tasks_DEPENDS sch-core-python)
-endif()
+# if(PYTHON_BINDING)
+#   list(APPEND Tasks_DEPENDS sch-core-python)
+# endif()
 AddProject(
   Tasks
   GITHUB jrl-umi3218/Tasks
   GIT_TAG origin/master
   DEPENDS ${Tasks_DEPENDS}
-  APT_PACKAGES libtasks-qld-dev python-tasks python3-tasks
+  CMAKE_ARGS -DPYTHON_BINDING=OFF
+  APT_PACKAGES libtasks-qld-dev
 )
 
 AddProject(
@@ -267,7 +267,7 @@ set(mc_rtc_DEPENDS
     mc_rtc_ros_compat
 )
 list(APPEND mc_rtc_DEPENDS ${QHULL_DEPENDS})
-set(mc_rtc_APT_PACKAGES libmc-rtc-dev mc-rtc-utils python-mc-rtc python3-mc-rtc)
+set(mc_rtc_APT_PACKAGES libmc-rtc-dev mc-rtc-utils)
 if(WITH_ROS_SUPPORT)
   AddCatkinProject(
     mc_rtc_msgs
@@ -283,9 +283,6 @@ endif()
 
 if(TARGET spdlog)
   list(APPEND mc_rtc_DEPENDS spdlog)
-endif()
-if(NOT DEFINED MC_LOG_UI_PYTHON_EXECUTABLE)
-  set(MC_LOG_UI_PYTHON_EXECUTABLE ${MC_RTC_SUPERBUILD_DEFAULT_PYTHON})
 endif()
 if(WITH_ROS_SUPPORT)
   set(MC_RTC_ROS_OPTION "-DDISABLE_ROS=OFF")
@@ -308,11 +305,28 @@ AddProject(
   mc_rtc
   GITHUB jrl-umi3218/mc_rtc
   GIT_TAG origin/master
-  CMAKE_ARGS -DMC_LOG_UI_PYTHON_EXECUTABLE=${MC_LOG_UI_PYTHON_EXECUTABLE}
-             ${MC_RTC_ROS_OPTION} ${MC_RTC_EXTRA_OPTIONS} ${QHULL_CMAKE_ARGS}
+  CMAKE_ARGS ${MC_RTC_ROS_OPTION} ${MC_RTC_EXTRA_OPTIONS} ${QHULL_CMAKE_ARGS}
   DEPENDS ${mc_rtc_DEPENDS}
   APT_PACKAGES ${mc_rtc_APT_PACKAGES}
 )
+
+if(PYTHON_BINDING
+   AND WITH_MC_LOG_UI
+   AND NOT EMSCRIPTEN
+   AND NOT USE_MC_RTC_APT_MIRROR
+)
+  InstallPythonDependencies(
+    "setuptools>=61" wheel pyqt5 "${SUPERBUILD_NUMPY_REQUIREMENT}"
+    ${SUPERBUILD_MATPLOTLIB_REQUIREMENT}
+  )
+  AddProject(
+    mc_log_ui
+    PYTHON_PACKAGE PIP_NO_DEPS
+    GITHUB arntanguy/mc_log_ui
+    GIT_TAG origin/cmeel
+    DEPENDS mc_rtc
+  )
+endif()
 
 if(WITH_ROS_SUPPORT)
   if(NOT WITH_MC_RTC_RVIZ_PANEL)

@@ -134,7 +134,7 @@ ARG BUILD_SUPERBUILD="true"
 ENV BUILD_SUPERBUILD=${BUILD_SUPERBUILD}
 
 ARG ZSH_THEME="robbyrussell"
-ARG APT_PACKAGES_COMMON="sudo gnupg2 gpg-agent openssh-server wget curl ca-certificates git ccache xclip ripgrep zsh kitty-terminfo fzf"
+ARG APT_PACKAGES_COMMON="sudo gnupg2 gpg-agent openssh-server wget curl ca-certificates git ccache xclip ripgrep zsh kitty-terminfo fzf python3-dev"
 ARG APT_PACKAGES_STANDALONE="${APT_PACKAGES_COMMON} neovim"
 ARG APT_PACKAGES_DEVCONTAINER="${APT_PACKAGES_COMMON} rsync clangd"
 ARG EMAIL="devcontainer@mc-rtc-superbuild.com"
@@ -248,12 +248,13 @@ RUN mkdir -p ~/.ssh; \
 # Add mc-rtc-superbuild to the build context
 COPY --chown=vscode:vscode ../../.. ${SUPERBUILD_DIR}
 WORKDIR ${SUPERBUILD_DIR}
+RUN bash utils/bootstrap-uv.sh
 
 # Copy entrypoint into the image
 RUN cp $SUPERBUILD_DIR/.devcontainer/docker-entrypoint.sh ~/.docker-entrypoint.sh && \
     cp $SUPERBUILD_DIR/.devcontainer/entrypoint.sh ~/.entrypoint.sh
 
-# CMake configure will install all APT/PIP dependencies (keep downloaded packages in mounted APT cache)
+# CMake installs apt and uv dependencies (keep downloaded packages in the mounted apt cache)
 RUN --mount=type=cache,target=/var/cache/apt \
      --mount=type=ssh,uid=1000 \
       mkdir -p $CCACHE_IMAGE_DIR \
@@ -330,6 +331,8 @@ COPY --chown=vscode:vscode --from=build /home/vscode/.docker-entrypoint.sh /home
 COPY --chown=vscode:vscode --from=build /home/vscode/.entrypoint.sh /home/vscode/.entrypoint.sh
 COPY --chown=vscode:vscode --from=build /home/vscode/.oh-my-zsh /home/vscode/.oh-my-zsh
 COPY --chown=vscode:vscode --from=build /home/vscode/.config/mc_rtc /home/vscode/.config
+COPY --chown=vscode:vscode --from=build /home/vscode/.local/bin/uv /home/vscode/.local/bin/uv
+ENV PATH="/home/vscode/.local/bin:${PATH}"
 # =================
 # end of base stage
 # =================
@@ -361,6 +364,7 @@ ENV WORKSPACE_INSTALL_DIR=${WORKSPACE_INSTALL_DIR}
 ARG WORKSPACE_DEVEL_DIR
 ENV WORKSPACE_DEVEL_DIR=${WORKSPACE_DEVEL_DIR}
 ENV TERM="xterm-256color"
+ARG WORKSPACE_BUILD_DIR
 
 # about 1.5Gb
 COPY --chown=vscode:vscode --from=build ${WORKSPACE_INSTALL_DIR} ${WORKSPACE_INSTALL_DIR}

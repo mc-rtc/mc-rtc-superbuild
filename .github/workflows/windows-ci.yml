@@ -17,17 +17,26 @@ on:
 jobs:
   run:
     runs-on: windows-latest
+    strategy:
+      matrix:
+        python-bindings: ['ON', 'OFF']
     steps:
     - uses: actions/checkout@v2
       with:
         submodules: recursive
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - uses: astral-sh/setup-uv@v6
+      with:
+        version: '0.9.18'
     - name: Add GFortran DLL to path
       shell:  bash
       run: |
         echo "C:/ProgramData/chocolatey/lib/mingw/tools/install/mingw64/bin" >> $GITHUB_PATH
     - name: Install system dependencies
       run: |
-        cmake -S $Env:GITHUB_WORKSPACE -B C:/build-mc-rtc -DCMAKE_INSTALL_PREFIX=C:/devel/install -DPYTHON_BINDING=OFF -DVERBOSE_TEST_OUTPUT=OFF
+        cmake -S $Env:GITHUB_WORKSPACE -B C:/build-mc-rtc -DCMAKE_INSTALL_PREFIX=C:/devel/install -DPYTHON_BINDING=${{ matrix.python-bindings }} -DVERBOSE_TEST_OUTPUT=OFF
     - name: Install mc_rtc and related projects
       run: |
         git config --global user.name "GitHub Actions"

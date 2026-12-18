@@ -82,13 +82,11 @@ jobs:
     - name: Configure superbuild
       shell: bash
       run: |
-        source ~/.mc-rtc-venv/bin/activate
         mkdir -p ${TMPDIR-/tmp}/build-mc-rtc
-        cmake -S ${GITHUB_WORKSPACE} -B ${TMPDIR-/tmp}/build-mc-rtc -DCMAKE_BUILD_TYPE=RelWithDebInfo -DVERBOSE_TEST_OUTPUT=ON -DUSE_MC_RTC_APT_MIRROR=${{ matrix.use-mc-rtc-apt-mirror }} -DUSE_MC_RTC_APT_MIRROR_STABLE=${{ matrix.use-mc-rtc-apt-mirror-stable }}
+        cmake -S ${GITHUB_WORKSPACE} -B ${TMPDIR-/tmp}/build-mc-rtc -DCMAKE_INSTALL_PREFIX="${RUNNER_TEMP}/install-mc-rtc" -DCMAKE_BUILD_TYPE=RelWithDebInfo -DVERBOSE_TEST_OUTPUT=ON -DUSE_MC_RTC_APT_MIRROR=${{ matrix.use-mc-rtc-apt-mirror }} -DUSE_MC_RTC_APT_MIRROR_STABLE=${{ matrix.use-mc-rtc-apt-mirror-stable }}
     - name: Install mc_rtc and related projects
       shell: bash
       run: |
-        source ~/.mc-rtc-venv/bin/activate
         git config --global user.name "GitHub Actions"
         git config --global user.email "actions@example.com"
         cmake --build ${TMPDIR-/tmp}/build-mc-rtc --config RelWithDebInfo

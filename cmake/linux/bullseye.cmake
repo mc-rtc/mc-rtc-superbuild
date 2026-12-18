@@ -1,5 +1,3 @@
-set(MC_LOG_UI_PYTHON_EXECUTABLE python3)
-set(APT_HAS_PYTHON2_PACKAGES OFF)
 set(ROS_IS_ROS2 ON)
 set(ROS_DISTRO humble)
 set(ROS_WORKSPACE_INSTALL_PYTHON_DESTINATION "lib/python3.10/site-packages")
@@ -16,7 +14,6 @@ set(APT_DEPENDENCIES
     python3-numpy
     python3-coverage
     python3-setuptools
-    python3-pip
     libeigen3-dev
     doxygen
     doxygen-latex

@@ -6,13 +6,12 @@ if [ "$BUILD_SUPERBUILD" != "true" ]; then
   echo "SUPERBUILD: Skipping build because BUILD_SUPERBUILD=$BUILD_SUPERBUILD"
 else
   ./utils/bootstrap-linux.sh
-  source ~/.mc-rtc-venv/bin/activate
   # pytest finds ROS dependencies and tries to load launch_testing plugin from ROS packages,
   # which seems to be incompatible with pytest version in the venv
   export PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
   git config --global user.email "$EMAIL" && git config --global user.name "$NAME"
 
-  # CMake configure will install all APT/PIP dependencies (keep downloaded packages in mounted APT cache)
+  # CMake installs apt and uv dependencies (keep downloaded packages in the mounted apt cache)
   # Check if there is an existing ccache from a previous build
   echo "CCACHE: Clean stats"
   ccache -z
@@ -46,6 +45,7 @@ sudo rm -rf /var/lib/apt/lists/*
 # This is needed for the multi-stage Docker build to work properly
 # as it does not support COPY instructions with directories that do not exist
 mkdir -p ${WORKSPACE_DEVEL_DIR}/catkin_ws/install \
-    ${WORKSPACE_DEVEL_DIR}/catkin_data_ws/install
+    ${WORKSPACE_DEVEL_DIR}/catkin_data_ws/install \
+    "${WORKSPACE_INSTALL_DIR}"
 
 echo "SUPERBUILD: Build completed. All files preserved for multi-stage Docker build."

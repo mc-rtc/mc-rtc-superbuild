@@ -42,6 +42,7 @@ include(cmake/apt.cmake)
 include(cmake/download.cmake)
 include(cmake/extensions.cmake)
 include(cmake/options.cmake)
+include(cmake/python.cmake)
 include(cmake/ros.cmake)
 include(cmake/setup-env.cmake)
 include(cmake/setup-source-monitor.cmake)
@@ -73,6 +74,8 @@ add_custom_target(
 #   LINK_COMPILE_COMMANDS
 # * NO_SOURCE_MONITOR Do not monitor source for changes
 # * NO_NINJA Indicate that the project is not compatible with the Ninja generator
+# * PYTHON_PACKAGE Install a pyproject.toml package with uv instead of CMake
+# * PIP_NO_DEPS Skip Python dependency resolution for a PYTHON_PACKAGE
 # * PARALLEL_JOBS <num> number of parallel jobs to use when building this (0 lets Ninja decice, make will build on a single core)
 # * NO_COLOR Disables color output for projects that do not support it
 # * SUBFOLDER <folder> sub-folder of SOURCE_DESTINATION where to clone the project (also
@@ -98,8 +101,15 @@ add_custom_target(
 
 function(AddProject NAME)
   get_property(MC_RTC_SUPERBUILD_SOURCES GLOBAL PROPERTY MC_RTC_SUPERBUILD_SOURCES)
-  set(options NO_NINJA NO_COLOR NO_SOURCE_MONITOR CLONE_ONLY SKIP_TEST
-              SKIP_SYMBOLIC_LINKS
+  set(options
+      NO_NINJA
+      NO_COLOR
+      NO_SOURCE_MONITOR
+      CLONE_ONLY
+      SKIP_TEST
+      SKIP_SYMBOLIC_LINKS
+      PYTHON_PACKAGE
+      PIP_NO_DEPS
   )
   set(oneValueArgs
       ${MC_RTC_SUPERBUILD_SOURCES}
@@ -125,6 +135,26 @@ function(AddProject NAME)
   cmake_parse_arguments(
     ADD_PROJECT_ARGS "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN}
   )
+  if(ADD_PROJECT_ARGS_PIP_NO_DEPS AND NOT ADD_PROJECT_ARGS_PYTHON_PACKAGE)
+    message(FATAL_ERROR "${NAME}: PIP_NO_DEPS requires PYTHON_PACKAGE")
+  endif()
+  if(ADD_PROJECT_ARGS_PYTHON_PACKAGE)
+    if(ADD_PROJECT_ARGS_BUILD_COMMAND
+       OR ADD_PROJECT_ARGS_INSTALL_COMMAND
+       OR ADD_PROJECT_ARGS_WORKSPACE
+    )
+      message(
+        FATAL_ERROR
+          "${NAME}: PYTHON_PACKAGE supplies its own build and install steps and cannot use WORKSPACE"
+      )
+    endif()
+    set(ADD_PROJECT_ARGS_SKIP_TEST ON)
+    set(ADD_PROJECT_ARGS_SKIP_SYMBOLIC_LINKS ON)
+    set(ADD_PROJECT_ARGS_NO_NINJA ON)
+    list(APPEND ADD_PROJECT_ARGS_KEYWORDS_MISSING_VALUES CONFIGURE_COMMAND
+         BUILD_COMMAND
+    )
+  endif()
   list(APPEND ADD_PROJECT_ARGS_DEPENDS ${GLOBAL_DEPENDS})
 
   # Handle --parallel jobs option
@@ -172,7 +202,7 @@ function(AddProject NAME)
         continue()
       endif()
       string(REGEX MATCH "^python-" IS_PYTHON2_PKG "${PKG}")
-      if(IS_PYTHON2_PKG AND NOT APT_HAS_PYTHON2_PACKAGES)
+      if(IS_PYTHON2_PKG)
         continue()
       endif()
       list(APPEND APT_PACKAGES ${PKG})
@@ -394,6 +424,7 @@ This is likely a conflict between different extensions."
     set(GENERATOR "${CMAKE_GENERATOR}")
   endif()
   set(CMAKE_ARGS)
+  unset(PYTHON_DEPENDENCY_OPTION)
   if(ADD_PROJECT_ARGS_CMAKE_ARGS)
     set(CMAKE_ARGS "${ADD_PROJECT_ARGS_CMAKE_ARGS}")
   endif()
@@ -404,6 +435,12 @@ This is likely a conflict between different extensions."
     set(INSTALL_PREFIX ${CMAKE_INSTALL_PREFIX})
     set(INSTALL_PREFIX_USE_SUDO ${USE_SUDO})
   endif()
+  if(ADD_PROJECT_ARGS_PYTHON_PACKAGE
+     AND INSTALL_PREFIX_USE_SUDO
+     AND NOT ADD_PROJECT_ARGS_CLONE_ONLY
+  )
+    message(FATAL_ERROR "${NAME}: PYTHON_PACKAGE requires a writable install prefix")
+  endif()
   list(
     PREPEND
     CMAKE_ARGS
@@ -412,10 +449,11 @@ This is likely a conflict between different extensions."
     "-DINSTALL_DOCUMENTATION:BOOL=${INSTALL_DOCUMENTATION}"
     "-DPYTHON_BINDING:BOOL=${PYTHON_BINDING}"
     "-DNANOBIND_BINDINGS:BOOL=${NANOBIND_BINDINGS}"
-    "-DPYTHON_BINDING_USER_INSTALL:BOOL=${PYTHON_BINDING_USER_INSTALL}"
-    "-DPYTHON_BINDING_FORCE_PYTHON2:BOOL=${PYTHON_BINDING_FORCE_PYTHON2}"
-    "-DPYTHON_BINDING_FORCE_PYTHON3:BOOL=${PYTHON_BINDING_FORCE_PYTHON3}"
-    "-DPYTHON_BINDING_BUILD_PYTHON2_AND_PYTHON3:BOOL=${PYTHON_BINDING_BUILD_PYTHON2_AND_PYTHON3}"
+    "-DPYTHON_BINDING_USER_INSTALL:BOOL=OFF"
+    "-DPYTHON_BINDING_FORCE_PYTHON2:BOOL=OFF"
+    "-DPYTHON_BINDING_FORCE_PYTHON3:BOOL=ON"
+    "-DPYTHON_BINDING_BUILD_PYTHON2_AND_PYTHON3:BOOL=OFF"
+    ${SUPERBUILD_PYTHON_CMAKE_ARGS}
   )
 
   handle_compiler_launcher(CMAKE_ARGS)
@@ -492,8 +530,27 @@ This is likely a conflict between different extensions."
     endif()
   endif()
   # -- Install command
-  if(NOT ADD_PROJECT_ARGS_INSTALL_COMMAND AND NOT INSTALL_COMMAND IN_LIST
-                                              ADD_PROJECT_ARGS_KEYWORDS_MISSING_VALUES
+  if(ADD_PROJECT_ARGS_PYTHON_PACKAGE)
+    if(NOT MC_RTC_SUPERBUILD_DEFAULT_PYTHON AND NOT ADD_PROJECT_ARGS_CLONE_ONLY)
+      message(
+        FATAL_ERROR "${NAME}: PYTHON_PACKAGE requires a native Python environment"
+      )
+    endif()
+    set(PYTHON_SOURCE_DIR "<SOURCE_DIR>")
+    if(ADD_PROJECT_ARGS_SOURCE_SUBDIR)
+      string(APPEND PYTHON_SOURCE_DIR "/${ADD_PROJECT_ARGS_SOURCE_SUBDIR}")
+    endif()
+    if(ADD_PROJECT_ARGS_PIP_NO_DEPS)
+      set(PYTHON_DEPENDENCY_OPTION --no-deps)
+    endif()
+    set(INSTALL_COMMAND
+        ${COMMAND_PREFIX} "${MC_RTC_SUPERBUILD_UV}" pip install --python
+        "${MC_RTC_SUPERBUILD_DEFAULT_PYTHON}" --no-python-downloads
+        --no-build-isolation --prefix "${INSTALL_PREFIX}" ${PYTHON_DEPENDENCY_OPTION}
+        "${PYTHON_SOURCE_DIR}"
+    )
+  elseif(NOT ADD_PROJECT_ARGS_INSTALL_COMMAND
+         AND NOT INSTALL_COMMAND IN_LIST ADD_PROJECT_ARGS_KEYWORDS_MISSING_VALUES
   )
     set(INSTALL_COMMAND
         ${COMMAND_PREFIX} ${EMMAKE} ${CMAKE_COMMAND} --build ${BINARY_DIR}
@@ -629,7 +686,10 @@ This is likely a conflict between different extensions."
   SetCatkinDependencies(
     ${NAME} "${ADD_PROJECT_ARGS_DEPENDS}" "${ADD_PROJECT_ARGS_WORKSPACE}"
   )
-  if(NOT ADD_PROJECT_ARGS_CLONE_ONLY AND NOT ADD_PROJECT_ARGS_WORKSPACE)
+  if(NOT ADD_PROJECT_ARGS_CLONE_ONLY
+     AND NOT ADD_PROJECT_ARGS_WORKSPACE
+     AND NOT ADD_PROJECT_ARGS_PYTHON_PACKAGE
+  )
     add_custom_target(
       uninstall-${NAME}
       COMMAND

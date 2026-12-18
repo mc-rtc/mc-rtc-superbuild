@@ -67,7 +67,7 @@ with section("parse"):
     'AptInstallNow': {},
     'ConfigureSkipList': {},
     'DownloadFile': {},
-    'GetExtraPythonPath': {},
+    'InstallPythonDependencies': {},
     'PrefixRequireSudo': {},
     '_PutSourceInformationInCache': {},
     'SetCatkinDependencies': {},

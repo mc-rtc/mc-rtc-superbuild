@@ -75,7 +75,6 @@ ZSH_THEME="robbyrussell"
 plugins=(
     git
     nvm
-    pip
     pre-commit
     ssh
     zsh-autosuggestions

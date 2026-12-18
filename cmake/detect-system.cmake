@@ -10,4 +10,6 @@ macro(detect_distro OUT_VAR)
   )
 endmacro()
 
-detect_distro(DISTRO)
+if(CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux")
+  detect_distro(DISTRO)
+endif()
