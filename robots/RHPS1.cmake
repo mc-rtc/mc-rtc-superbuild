@@ -4,7 +4,7 @@ if(NOT WITH_RHPS1)
   return()
 endif()
 
-AddCatkinProject(
+AddColconProject(
   rhps1_description
   GITHUB_PRIVATE isri-aist/rhps1_description
   GIT_TAG origin/master

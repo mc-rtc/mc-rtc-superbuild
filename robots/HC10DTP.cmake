@@ -4,7 +4,7 @@ if(NOT WITH_HC10DTP)
   return()
 endif()
 
-AddCatkinProject(
+AddColconProject(
   hc10dtp_description
   GITE adennaoui/hc10dtp_description
   GIT_TAG origin/main

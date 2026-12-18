@@ -6,7 +6,7 @@ if(NOT WITH_HRP4J)
   return()
 endif()
 
-AddCatkinProject(
+AddColconProject(
   hrp4j_description
   GITE mc-hrp4/hrp4j_description
   GIT_TAG origin/master

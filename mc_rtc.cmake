@@ -1,15 +1,8 @@
 if(WITH_ROS_SUPPORT)
-  # catkin_make generates CMakeLists.txt with version 3.0. Kitware upgraded its
-  # repository to cmake 4.0 which removes the support for cmake < 3.5 The option
-  # -DCMAKE_POLICY_VERSION_MINIMUM=3.5 is a workaroound that forces the minimum cmake
-  # version to 3.5
-
-  CreateCatkinWorkspace(
+  CreateColconWorkspace(
     ID data_ws
-    DIR "catkin_data_ws"
-    CATKIN_MAKE
-    CATKIN_BUILD_ARGS -DCATKIN_ENABLE_TESTING:BOOL=OFF
-                      -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+    DIR "colcon_data_ws"
+    LEGACY_DIR "catkin_data_ws"
   )
 
   if(NOT WITH_MC_RTC_RVIZ_PANEL)
@@ -20,12 +13,11 @@ if(WITH_ROS_SUPPORT)
     list(APPEND COLCON_SKIP_PACKAGES "mc_rtc_rviz_panel")
     list(APPEND COLCON_SKIP_PACKAGES "mc_rtc_ticker")
   endif()
-  CreateCatkinWorkspace(
+  CreateColconWorkspace(
     ID mc_rtc_ws
-    DIR "catkin_ws"
-    CATKIN_BUILD
-    CATKIN_BUILD_ARGS -DCMAKE_POLICY_VERSION_MINIMUM=3.5 COLCON_SKIP_PACKAGES
-                      ${COLCON_SKIP_PACKAGES}
+    DIR "colcon_ws"
+    LEGACY_DIR "catkin_ws"
+    COLCON_SKIP_PACKAGES ${COLCON_SKIP_PACKAGES}
     PARALLEL_JOBS 8
   )
 endif()
@@ -121,18 +113,6 @@ AddProject(
   DEPENDS ${QHULL_DEPENDS}
 )
 
-# Unused and still cython
-# if(PYTHON_BINDING)
-#   AddProject(
-#     sch-core-python
-#     GITHUB jrl-umi3218/sch-core-python
-#     GIT_TAG origin/master
-#     CMAKE_ARGS -DPIP_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}
-#     DEPENDS sch-core SpaceVecAlg
-#     APT_PACKAGES python-sch-core python3-sch-core
-#   )
-# endif()
-
 AddProject(
   RBDyn
   GITHUB jrl-umi3218/RBDyn
@@ -185,9 +165,6 @@ set(Tasks_DEPENDS RBDyn eigen-qld sch-core)
 if(WITH_LSSOL)
   list(APPEND Tasks_DEPENDS eigen-lssol)
 endif()
-# if(PYTHON_BINDING)
-#   list(APPEND Tasks_DEPENDS sch-core-python)
-# endif()
 AddProject(
   Tasks
   GITHUB jrl-umi3218/Tasks
@@ -248,7 +225,7 @@ if(NOT WITH_ROS_SUPPORT)
 else()
   set(MC_RTC_ROS_BRANCH origin/master)
 endif()
-AddCatkinProject(
+AddColconProject(
   mc_rtc_data
   GITHUB jrl-umi3218/mc_rtc_data
   GIT_TAG ${MC_RTC_ROS_BRANCH}
@@ -269,7 +246,7 @@ set(mc_rtc_DEPENDS
 list(APPEND mc_rtc_DEPENDS ${QHULL_DEPENDS})
 set(mc_rtc_APT_PACKAGES libmc-rtc-dev mc-rtc-utils)
 if(WITH_ROS_SUPPORT)
-  AddCatkinProject(
+  AddColconProject(
     mc_rtc_msgs
     GITHUB jrl-umi3218/mc_rtc_msgs
     GIT_TAG origin/master
@@ -334,7 +311,7 @@ if(WITH_ROS_SUPPORT)
     get_property(SKIP_PACKAGES GLOBAL PROPERTY COLCON_SKIP_PACKAGES)
     message(STATUS "after ColconSkipPackage, COLCON_SKIP_PACKAGES: ${SKIP_PACKAGES}")
   else()
-    AddCatkinProject(
+    AddColconProject(
       mc_rtc_ros
       GITHUB jrl-umi3218/mc_rtc_ros
       GIT_TAG origin/master

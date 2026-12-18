@@ -41,11 +41,11 @@ fi
 rm -f ~/.gitconfig
 sudo rm -rf /var/lib/apt/lists/*
 
-# Ensure that the catkin workspace directories always exist
+# Ensure that the colcon workspace directories always exist
 # This is needed for the multi-stage Docker build to work properly
 # as it does not support COPY instructions with directories that do not exist
-mkdir -p ${WORKSPACE_DEVEL_DIR}/catkin_ws/install \
-    ${WORKSPACE_DEVEL_DIR}/catkin_data_ws/install \
+mkdir -p ${WORKSPACE_DEVEL_DIR}/colcon_ws/install \
+    ${WORKSPACE_DEVEL_DIR}/colcon_data_ws/install \
     "${WORKSPACE_INSTALL_DIR}"
 
 echo "SUPERBUILD: Build completed. All files preserved for multi-stage Docker build."

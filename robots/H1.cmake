@@ -4,7 +4,7 @@ if(NOT WITH_H1)
   return()
 endif()
 
-AddCatkinProject(
+AddColconProject(
   h1_description
   GITHUB isri-aist/h1_description
   GIT_TAG origin/main

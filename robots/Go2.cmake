@@ -4,7 +4,7 @@ if(NOT WITH_GO2)
   return()
 endif()
 
-AddCatkinProject(
+AddColconProject(
   go2_description
   GITHUB isri-aist/go2_description
   GIT_TAG origin/master

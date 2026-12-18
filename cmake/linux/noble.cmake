@@ -1,4 +1,3 @@
-set(ROS_IS_ROS2 ON)
 set(ROS_DISTRO jazzy)
 set(ROS_WORKSPACE_INSTALL_PYTHON_DESTINATION "lib/python3.12/site-packages")
 set(APT_DEPENDENCIES
@@ -20,7 +19,6 @@ set(APT_DEPENDENCIES
     libnotify-dev
 )
 set(PYTHON_DEPENDENCIES
-    cython
     ${SUPERBUILD_NUMPY_REQUIREMENT}
     scipy
     coverage

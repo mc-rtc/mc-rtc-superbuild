@@ -4,14 +4,14 @@ if(NOT WITH_Talos)
   return()
 endif()
 
-AddCatkinProject(
+AddColconProject(
   pal_urdf_utils
   GITHUB pal-robotics/pal_urdf_utils
   GIT_TAG origin/humble-devel
   WORKSPACE data_ws
 )
 
-AddCatkinProject(
+AddColconProject(
   talos_robot
   GITHUB pal-robotics/talos_robot
   GIT_TAG origin/humble-devel

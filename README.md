@@ -23,6 +23,15 @@ There are two main ways to use the superbuild:
 If reproducibility is your main concern, you might want to use [Nix](https://nix.dev) instead. Please refer to [mc-rtc's nixpkg repository](https://mc-rtc.github.io/nixpkgs/) for documentation.
 
 
+Supported platforms
+--
+
+- Ubuntu 22.04 (deprecated, standard support ends in April 2027), 24.04 and 26.04 with ROS 2 (colcon)
+- macOS
+- Windows
+
+> **Deprecation notice:** Ubuntu 22.04 reaches the end of its standard support in April 2027. Support for it will be removed from mc-rtc-superbuild; migrate to Ubuntu 24.04 or later.
+
 Requirements
 --
 
@@ -39,15 +48,18 @@ You can fullfill the requirements above by invoking our bootstraping script:
 git clone https://github.com/mc-rtc/mc-rtc-superbuild
 ```
 
-- on Debian like distributions: `./mc-rtc-superbuild/utils/bootstrap-linux.sh`
+- on Ubuntu: `./mc-rtc-superbuild/utils/bootstrap-linux.sh`
 - on macOS: `./mc-rtc-superbuild/utils/bootstrap-macos.sh`
 - on Windows: install Python 3 and [uv](https://docs.astral.sh/uv/getting-started/installation/) and make them available on `PATH`.
 
-CMake uses uv to create and reuse a virtual environment at `CMAKE_INSTALL_PREFIX/lib/mc-rtc-superbuild/python-venv` by default. Set `MC_RTC_SUPERBUILD_PYTHON_VENV` to use another persistent, writable path. No manual activation is needed to configure or build. ROS and apt-mirror builds use the distro Python with access to system site packages so they can load apt-installed modules. Other builds can select a base interpreter with `MC_RTC_SUPERBUILD_BASE_PYTHON`. Builds sharing a virtual environment must use compatible Python and ROS settings. To use a custom package index, configure uv (for example with `UV_INDEX_URL`); it does not read pip's configuration.
+CMake uses [uv](https://docs.astral.sh/uv/) to create a virtual environment at `CMAKE_INSTALL_PREFIX/lib/mc-rtc-superbuild/python-venv` and install the Python prerequisites in it. No manual activation is needed to configure or build.
 
-When upgrading an existing build or changing the venv path, rerun CMake configuration before rebuilding. If a child build still points to a different Python, configure it from a fresh build directory and reinstall its Python launchers. Python 2 and Python user-site installs are no longer supported; remove any options enabling them from the CMake cache. Keep the virtual environment as long as you use the installed Python launchers, which reference its absolute path. If it is outside the install prefix, include it separately when packaging or copying the installation.
+- `MC_RTC_SUPERBUILD_PYTHON_VENV` selects another persistent, writable location.
+- `MC_RTC_SUPERBUILD_BASE_PYTHON` selects the base interpreter. ROS and apt-mirror builds use the system Python with access to system site packages.
+- To use a custom package index, configure uv (e.g. `UV_INDEX_URL`).
+- Installed Python launchers reference the venv by absolute path; keep it alongside the installation.
 
-After installation, source `setup_mc_rtc.sh` from your install prefix to use the bindings and tools in a fresh shell. On Windows with the default environment setup enabled, open a fresh PowerShell and activate `<venv>\Scripts\Activate.ps1` to use the selected Python interactively. If ROS-provided pytest plugins conflict with the environment, set `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` before running the build, as in the Ubuntu CI workflow.
+After installation, source `setup_mc_rtc.sh` from your install prefix to use the bindings and tools in a fresh shell. On Windows, activate `<venv>\Scripts\Activate.ps1` in PowerShell. If ROS-provided pytest plugins conflict with the environment, set `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` before running the build.
 
 Usage
 --
@@ -130,6 +142,9 @@ To build the `mc-rtc-superbuild` environment, which will clone, build, and insta
   # Build all projects
   cmake --build --preset relwithdebinfo
   ```
+
+Existing `catkin_ws` and `catkin_data_ws` workspaces are left unchanged. Their
+colcon equivalents use separate source checkouts, so local changes are not shared.
 
 #### Build with standard cmake commands
 
@@ -308,36 +323,33 @@ For advanced usage, other options supported by [ExternalProject_Add](https://cma
 In particular, `CMAKE_ARGS`, `CONFIGURE_COMMAND`, `BUILD_COMMAND` and `INSTALL_COMMAND` can be used to control the build.
 
 
-CreateCatkinWorkspace
+CreateColconWorkspace
 ==
 
-** `CreateCatkinWorkspace(ID <id> DIR <dir> {CATKIN_MAKE|CATKIN_BUILD} [CATKIN_BUILD_ARGS <args>...])` **
+** `CreateColconWorkspace(ID <id> DIR <dir> [COLCON_BUILD_ARGS <args>...] [COLCON_SKIP_PACKAGES <pkg>...] [PARALLEL_JOBS <n>])` **
 
-
-Declare a catkin workspace:
+Declare a colcon workspace (ROS 2):
 - `<id>` must be unique throughout the superbuild and its extensions
 - `<dir>` is a directory (relative to `SOURCE_DESTINATION`) where the workspace is created
-- `CATKIN_MAKE`/`CATKIN_BUILD` whether to build the workspace with `catkin_make` or `catkin build`
-- `<args>` are passed as build arguments to `catkin build` when it is used
+- `COLCON_BUILD_ARGS` are passed to `colcon build --cmake-args`
+- `COLCON_SKIP_PACKAGES` are passed to `colcon build --packages-skip`
 
-AddCatkinProject
+`CreateCatkinWorkspace` is a deprecated alias.
+
+AddColconProject
 ==
 
-** `AddCatkinProject(<name> WORKSPACE <id> [<options>]...)`
+** `AddColconProject(<name> WORKSPACE <id> [<options>]...)`
 
-Adds a catkin project into the provided workspace. The git repository is provided through the same way as with `AddProject`.
+Adds a project into the provided colcon workspace. The git repository is provided through the same way as with `AddProject`.
 
 If `WITH_ROS_SUPPORT` is `OFF` then this is treated like `AddProject`
 
-Other options for `AddCatkinProject` are:
+Other options for `AddColconProject` are:
 - `INSTALL_DEPENDENCIES`: install package dependencies using rosdep
+- `PACKAGES_SELECT <pkg>...`: only build the selected packages
 
-AddPackageToCatkinSkiplist
-==
-
-** `AddPackageToCatkinSkiplist(<id> <package>)`
-
-Adds the given package to the catkin build's skiplist
+`AddCatkinProject` is a deprecated alias.
 
 
 AddGitSource
@@ -370,7 +382,7 @@ AptInstall
 
 ** `AptInstall(<package> ...)` **
 
-Wrapper around the `apt` command to install system packages. The function does nothing on non-Debian-based systems. Otherwise it installs the provided packages that are missing.
+Wrapper around the `apt` command to install system packages. The function does nothing on systems without `dpkg`. Otherwise it installs the provided packages that are missing.
 
 The packages specified by calling these commands will be installed together at the end of the configuration process. If the packages are required immediately you can use `AptInstallNow`.
 

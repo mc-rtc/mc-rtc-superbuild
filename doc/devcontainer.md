@@ -23,7 +23,7 @@ Available images can be pulled from `ghcr.io/mc-rtc/mc-rtc-superbuild:<tag>`:
 
 | Image | Description | Image URI | Local mount folder | Mounts to (devcontainer) |
 | :--- | :--- | :--- | :--- | :--- |
-| jammy | Ubuntu 22.04 | ghcr.io/mc-rtc/mc-rtc-superbuild:jammy | `$HOME/docker-ws/mc-rtc-superbuild-jammy` | `$HOME/workspace` |
+| jammy | Ubuntu 22.04 (deprecated) | ghcr.io/mc-rtc/mc-rtc-superbuild:jammy | `$HOME/docker-ws/mc-rtc-superbuild-jammy` | `$HOME/workspace` |
 | noble | Ubuntu 24.04 | ghcr.io/mc-rtc/mc-rtc-superbuild:noble | `$HOME/docker-ws/mc-rtc-superbuild-noble` | `$HOME/workspace` |
 
 By default the devcontainer will attempt to mount the "local mount folder" path specified above to store all files that need to persist after the container has been stopped. In particular, this is where all source code will be stored.
@@ -183,7 +183,6 @@ By default the following folders are mounted within the container:
             ],
             "cacheVariables": {
                 "PYTHON_BINDING": "OFF",
-                "NANOBIND_BINDINGS": "ON"
             }
         }
     ],

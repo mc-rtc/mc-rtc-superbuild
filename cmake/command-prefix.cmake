@@ -19,13 +19,9 @@ function(GetCommandPrefix VAR WRITE_TO)
       "ROS_PARALLEL_JOBS=$ENV{ROS_PARALLEL_JOBS}"
       "ROS_VERSION=$ENV{ROS_VERSION}"
     )
-    if(ROS_IS_ROS2)
-      list(APPEND CMAKE_COMMAND_PREFIX AMENT_PREFIX_PATH=$ENV{AMENT_PREFIX_PATH}
-           COLCON_PREFIX_PATH=$ENV{COLCON_PREFIX_PATH}
-      )
-    else()
-      list(APPEND CMAKE_COMMAND_PREFIX ROS_PACKAGE_PATH=$ENV{ROS_PACKAGE_PATH})
-    endif()
+    list(APPEND CMAKE_COMMAND_PREFIX AMENT_PREFIX_PATH=$ENV{AMENT_PREFIX_PATH}
+         COLCON_PREFIX_PATH=$ENV{COLCON_PREFIX_PATH}
+    )
   endif()
   if(UNIX AND ADD_PROJECT_ARGS_NO_COLOR)
     message(CONFIGURE_LOG "Disabling color output for ${NAME} build command")
@@ -48,6 +44,4 @@ function(GetCommandPrefix VAR WRITE_TO)
       ${CMAKE_CURRENT_FUNCTION_LIST_DIR}/scripts/cmake-with-prefix.cmake --
       PARENT_SCOPE
   )
-  # FIXME
-  message(STATUS "CMAKE_COMMAND_PREFIX IS ${CMAKE_COMMAND_PREFIX}")
 endfunction()

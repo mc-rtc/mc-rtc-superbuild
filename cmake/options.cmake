@@ -42,27 +42,15 @@ option(LINK_COMPILE_COMMANDS
 set(BUILD_PARALLEL_JOBS
     0
     CACHE
-      INTEGER
+      STRING
       "Number of parallel jobs to use when building. If 0, ommit option (Ninja: unlimited, make: 1)"
 )
 
 # ######################################################################################
 # -- Python bindings -- #
 # ######################################################################################
-option(CYTHON_USE_CCACHE "Use CCache for Cython compilation" ON)
 option(PYTHON_BINDING "Generate Python binding" ON)
 option(WITH_MC_LOG_UI "Install standalone mc_log_ui with the Python bindings" ON)
-option(NANOBIND_BINDINGS "Generate nanobind binding" ${PYTHON_BINDING})
-foreach(OPTION PYTHON_BINDING_FORCE_PYTHON2 PYTHON_BINDING_BUILD_PYTHON2_AND_PYTHON3
-               PYTHON_BINDING_USER_INSTALL
-)
-  if(${OPTION})
-    message(
-      FATAL_ERROR
-        "${OPTION} is no longer supported. Use Python 3 and a writable CMAKE_INSTALL_PREFIX; remove ${OPTION} from the build cache with -U${OPTION}."
-    )
-  endif()
-endforeach()
 
 # ######################################################################################
 # -- Clone destination -- #
@@ -143,26 +131,6 @@ function(handle_compiler_launcher BUILD_ARGS)
   if(DEFINED CMAKE_CXX_FLAGS AND NOT "${CMAKE_CXX_FLAGS}" STREQUAL "")
     string(REPLACE ";" "$<SEMICOLON>" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
     list(PREPEND ${BUILD_ARGS} "-DCMAKE_CXX_FLAGS=${CMAKE_CXX_FLAGS}")
-  endif()
-  if(DEFINED CYTHON_C_COMPILER_LAUNCHER AND NOT "${CYTHON_C_COMPILER_LAUNCHER}"
-                                            STREQUAL ""
-  )
-    string(REPLACE ";" "$<SEMICOLON>" CYTHON_C_COMPILER_LAUNCHER
-                   "${CYTHON_C_COMPILER_LAUNCHER}"
-    )
-    list(PREPEND ${BUILD_ARGS}
-         "-DCYTHON_C_COMPILER_LAUNCHER=${CYTHON_C_COMPILER_LAUNCHER}"
-    )
-  endif()
-  if(DEFINED CYTHON_CXX_COMPILER_LAUNCHER AND NOT "${CYTHON_CXX_COMPILER_LAUNCHER}"
-                                              STREQUAL ""
-  )
-    string(REPLACE ";" "$<SEMICOLON>" CYTHON_CXX_COMPILER_LAUNCHER
-                   "${CYTHON_CXX_COMPILER_LAUNCHER}"
-    )
-    list(PREPEND ${BUILD_ARGS}
-         "-DCYTHON_CXX_COMPILER_LAUNCHER=${CYTHON_CXX_COMPILER_LAUNCHER}"
-    )
   endif()
   set(${BUILD_ARGS}
       "${${BUILD_ARGS}}"

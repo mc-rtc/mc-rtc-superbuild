@@ -4,7 +4,7 @@
 #
 # There are three main build targets, controlled by the --target argument:
 # - standalone-release:
-#     this mode installs mc-rtc-superbuild and keeps only the install folder and catkin workspaces in the image.
+#     this mode installs mc-rtc-superbuild and keeps only the install folder and colcon workspaces in the image.
 #     this is intended for releases, and the user will typically provide their own entrypoint.sh script to run
 #     a specific controller/simulator/tool upon execution. The default entrypoint is meant as an interactive zsh terminal
 #
@@ -345,7 +345,7 @@ ENV PATH="/home/vscode/.local/bin:${PATH}"
 
 
 
-# Standalone-release stage: Minimal files (install + catkin workspaces)
+# Standalone-release stage: Minimal files (install + colcon workspaces)
 FROM base as standalone-release
 ARG IMAGE_SOURCE_REPO
 
@@ -369,13 +369,13 @@ ARG WORKSPACE_BUILD_DIR
 # about 1.5Gb
 COPY --chown=vscode:vscode --from=build ${WORKSPACE_INSTALL_DIR} ${WORKSPACE_INSTALL_DIR}
 # About 800Mb
-COPY --chown=vscode:vscode --from=build ${WORKSPACE_DEVEL_DIR}/catkin_ws/install ${WORKSPACE_DEVEL_DIR}/catkin_ws/install
+COPY --chown=vscode:vscode --from=build ${WORKSPACE_DEVEL_DIR}/colcon_ws/install ${WORKSPACE_DEVEL_DIR}/colcon_ws/install
 # Depends on the robots involved, can be up to several Gb (e.g with RHPS1)
-COPY --chown=vscode:vscode --from=build ${WORKSPACE_DEVEL_DIR}/catkin_data_ws/install ${WORKSPACE_DEVEL_DIR}/catkin_data_ws/install
+COPY --chown=vscode:vscode --from=build ${WORKSPACE_DEVEL_DIR}/colcon_data_ws/install ${WORKSPACE_DEVEL_DIR}/colcon_data_ws/install
 
-# Remove catkin worksapces if they are empty
-RUN [ -z "$(ls -A ${WORKSPACE_DEVEL_DIR}/catkin_ws/install)" ] && rmdir ${WORKSPACE_DEVEL_DIR}/catkin_ws/install || true
-RUN [ -z "$(ls -A ${WORKSPACE_DEVEL_DIR}/catkin_data_ws/install)" ] && rmdir ${WORKSPACE_DEVEL_DIR}/catkin_data_ws/install || true
+# Remove colcon workspaces if they are empty
+RUN [ -z "$(ls -A ${WORKSPACE_DEVEL_DIR}/colcon_ws/install)" ] && rmdir ${WORKSPACE_DEVEL_DIR}/colcon_ws/install || true
+RUN [ -z "$(ls -A ${WORKSPACE_DEVEL_DIR}/colcon_data_ws/install)" ] && rmdir ${WORKSPACE_DEVEL_DIR}/colcon_data_ws/install || true
 
 LABEL org.opencontainers.image.source="https://github.com/${IMAGE_SOURCE_REPO}"
 LABEL org.opencontainers.image.description="Development environment for $IMAGE_SOURCE_REPO (ubuntu $UBUNTU_VERSION, preset: $CMAKE_PRESET, build version: $BUILD_VERSION)"

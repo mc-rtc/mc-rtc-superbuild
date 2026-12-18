@@ -32,7 +32,7 @@ if(Panda_DEPENDENCIES_FROM_SOURCE)
   )
   set(mc_panda_DEPENDS libfranka)
   if(WITH_ROS_SUPPORT)
-    AddCatkinProject(
+    AddColconProject(
       franka_ros
       GITHUB frankaemika/franka_ros
       GIT_TAG origin/0.8.1

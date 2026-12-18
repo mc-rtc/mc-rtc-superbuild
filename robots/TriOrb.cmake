@@ -10,7 +10,7 @@ if(NOT WITH_TRIORB AND NOT WITH_TRIORB_DRIVER)
 endif()
 
 if(WITH_TRIORB)
-  AddCatkinProject(
+  AddColconProject(
     triorb_description
     GITHUB isri-aist/mc_triorb_description
     GIT_TAG origin/main

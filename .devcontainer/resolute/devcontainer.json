@@ -5,7 +5,6 @@
   // This image contains:
   // - All of mc-rtc-superbuild dependencies
   // - A ccache build cache built from the latest sources
-  // - A cython build cache built from the latest sources
   // - All tools required to build the project
   // - A sensible default configuration for vscode
   "image": "ghcr.io/mc-rtc/mc-rtc-superbuild:resolute-devcontainer-latest",

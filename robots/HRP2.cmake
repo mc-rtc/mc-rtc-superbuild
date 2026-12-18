@@ -6,7 +6,7 @@ if(NOT WITH_HRP2)
   return()
 endif()
 
-AddCatkinProject(
+AddColconProject(
   hrp2_drc_description
   GITHUB_PRIVATE isri-aist/hrp2_drc_description
   WORKSPACE data_ws

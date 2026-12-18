@@ -4,7 +4,7 @@ if(NOT WITH_HRP4)
   return()
 endif()
 
-AddCatkinProject(
+AddColconProject(
   hrp4_description
   GITHUB_PRIVATE isri-aist/hrp4_description
   GIT_TAG origin/main

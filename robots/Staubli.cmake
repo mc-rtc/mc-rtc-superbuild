@@ -8,16 +8,12 @@ if(NOT WITH_ROS_SUPPORT)
   message(FATAL_ERROR "ROS support is required to use the Staubli robot")
 endif()
 
-if(ROS_IS_ROS2)
-  AddCatkinProject(
-    staubli_description
-    GITHUB isri-aist/staubli_description
-    GIT_TAG origin/main
-    WORKSPACE data_ws
-  )
-else() # ROS1
-  message(ERROR "staubli description is not supported on ROS1.")
-endif()
+AddColconProject(
+  staubli_description
+  GITHUB isri-aist/staubli_description
+  GIT_TAG origin/main
+  WORKSPACE data_ws
+)
 
 AddProject(
   mc_staubli

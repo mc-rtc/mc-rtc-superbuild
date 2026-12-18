@@ -4,7 +4,7 @@ if(NOT WITH_Pepper)
   return()
 endif()
 
-AddCatkinProject(
+AddColconProject(
   pepper_description
   GITHUB jrl-umi3218/pepper_description
   GIT_TAG origin/master

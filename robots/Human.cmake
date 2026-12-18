@@ -4,7 +4,7 @@ if(NOT WITH_HUMAN)
   return()
 endif()
 
-AddCatkinProject(
+AddColconProject(
   human_description
   GITHUB jrl-umi3218/human_description
   GIT_TAG origin/master

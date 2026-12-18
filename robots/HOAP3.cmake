@@ -4,7 +4,7 @@ if(NOT WITH_HOAP3)
   return()
 endif()
 
-AddCatkinProject(
+AddColconProject(
   hoap3_description
   GITHUB_PRIVATE jrl-umi3218/hoap3_description
   GIT_TAG origin/master

@@ -201,10 +201,6 @@ function(AddProject NAME)
       if(IS_ROS_PKG AND NOT WITH_ROS_SUPPORT)
         continue()
       endif()
-      string(REGEX MATCH "^python-" IS_PYTHON2_PKG "${PKG}")
-      if(IS_PYTHON2_PKG)
-        continue()
-      endif()
       list(APPEND APT_PACKAGES ${PKG})
     endforeach()
     AptInstall(${APT_PACKAGES})
@@ -448,11 +444,6 @@ This is likely a conflict between different extensions."
     "-DCMAKE_EXPORT_COMPILE_COMMANDS:BOOL=ON"
     "-DINSTALL_DOCUMENTATION:BOOL=${INSTALL_DOCUMENTATION}"
     "-DPYTHON_BINDING:BOOL=${PYTHON_BINDING}"
-    "-DNANOBIND_BINDINGS:BOOL=${NANOBIND_BINDINGS}"
-    "-DPYTHON_BINDING_USER_INSTALL:BOOL=OFF"
-    "-DPYTHON_BINDING_FORCE_PYTHON2:BOOL=OFF"
-    "-DPYTHON_BINDING_FORCE_PYTHON3:BOOL=ON"
-    "-DPYTHON_BINDING_BUILD_PYTHON2_AND_PYTHON3:BOOL=OFF"
     ${SUPERBUILD_PYTHON_CMAKE_ARGS}
   )
 
@@ -544,8 +535,8 @@ This is likely a conflict between different extensions."
       set(PYTHON_DEPENDENCY_OPTION --no-deps)
     endif()
     set(INSTALL_COMMAND
-        ${COMMAND_PREFIX} "${MC_RTC_SUPERBUILD_UV}" pip install --python
-        "${MC_RTC_SUPERBUILD_DEFAULT_PYTHON}" --no-python-downloads
+        ${COMMAND_PREFIX} "${MC_RTC_SUPERBUILD_UV}" pip install --link-mode=copy
+        --python "${MC_RTC_SUPERBUILD_DEFAULT_PYTHON}" --no-python-downloads
         --no-build-isolation --prefix "${INSTALL_PREFIX}" ${PYTHON_DEPENDENCY_OPTION}
         "${PYTHON_SOURCE_DIR}"
     )
@@ -683,7 +674,7 @@ This is likely a conflict between different extensions."
   ExternalProject_Add_StepTargets(${NAME} configure)
   add_dependencies(${NAME} ${NAME}-submodule-update)
   add_dependencies(${NAME}-configure ${NAME}-submodule-update)
-  SetCatkinDependencies(
+  SetColconDependencies(
     ${NAME} "${ADD_PROJECT_ARGS_DEPENDS}" "${ADD_PROJECT_ARGS_WORKSPACE}"
   )
   if(NOT ADD_PROJECT_ARGS_CLONE_ONLY
@@ -773,30 +764,38 @@ endfunction()
 # Options
 # =======
 #
-# * WORKSPACE Catkin workspace where the project is cloned, this option is required
-function(AddCatkinProject NAME)
+# * WORKSPACE Colcon workspace where the project is cloned, this option is required
+function(AddColconProject NAME)
   set(options INSTALL_DEPENDENCIES)
   set(oneValueArgs WORKSPACE)
   set(multiValueArgs PACKAGES_SELECT)
   cmake_parse_arguments(
-    ADD_CATKIN_PROJECT_ARGS "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN}
+    ADD_COLCON_PROJECT_ARGS "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN}
   )
-  if(NOT ADD_CATKIN_PROJECT_ARGS_WORKSPACE)
-    message(FATAL_ERROR "WORKSPACE must be provided when calling AddCatkinProject")
+  if(NOT ADD_COLCON_PROJECT_ARGS_WORKSPACE)
+    message(FATAL_ERROR "WORKSPACE must be provided when calling AddColconProject")
   endif()
-  set(WORKSPACE "${ADD_CATKIN_PROJECT_ARGS_WORKSPACE}")
+  set(WORKSPACE "${ADD_COLCON_PROJECT_ARGS_WORKSPACE}")
 
   if(WITH_ROS_SUPPORT)
-    ensurevalidcatkinworkspace(${WORKSPACE})
-    get_property(WORKSPACE_DIR GLOBAL PROPERTY CATKIN_WORKSPACE_${WORKSPACE}_DIR)
-    get_property(WORKSPACE_STAMP GLOBAL PROPERTY CATKIN_WORKSPACE_${WORKSPACE}_STAMP)
+    ensurevalidcolconworkspace(${WORKSPACE})
+    get_property(WORKSPACE_DIR GLOBAL PROPERTY COLCON_WORKSPACE_${WORKSPACE}_DIR)
+    get_property(WORKSPACE_STAMP GLOBAL PROPERTY COLCON_WORKSPACE_${WORKSPACE}_STAMP)
 
     set(PROJECT_SOURCE_DIR "${WORKSPACE_DIR}/src/${NAME}")
 
+    if(NOT EXISTS "${PROJECT_SOURCE_DIR}" AND NOT IS_SYMLINK "${PROJECT_SOURCE_DIR}")
+      # Stamps from an earlier workspace must not suppress cloning in this one.
+      set(PROJECT_STAMP_DIR "${PROJECT_BINARY_DIR}/prefix/${NAME}/src/${NAME}-stamp")
+      file(REMOVE "${PROJECT_STAMP_DIR}/${NAME}-submodule-init"
+           "${PROJECT_STAMP_DIR}/${NAME}-configure"
+      )
+    endif()
+
     set(CONFIGURE_COMMAND ${CMAKE_COMMAND} -E rm -f "${WORKSPACE_STAMP}")
 
-    if(ADD_CATKIN_PROJECT_ARGS_PACKAGES_SELECT)
-      string(JOIN "," SELECTED_PACKAGES_CSV ${ADD_CATKIN_PROJECT_ARGS_PACKAGES_SELECT})
+    if(ADD_COLCON_PROJECT_ARGS_PACKAGES_SELECT)
+      string(JOIN "," SELECTED_PACKAGES_CSV ${ADD_COLCON_PROJECT_ARGS_PACKAGES_SELECT})
 
       set(CONFIGURE_COMMAND
           ${CMAKE_COMMAND} "-DSOURCE_DIR=${PROJECT_SOURCE_DIR}"
@@ -812,16 +811,16 @@ function(AddCatkinProject NAME)
       CONFIGURE_COMMAND ${CONFIGURE_COMMAND}
       BUILD_COMMAND ""
       INSTALL_COMMAND "" WORKSPACE ${WORKSPACE}
-      SKIP_TEST SKIP_SYMBOLIC_LINKS ${ADD_CATKIN_PROJECT_ARGS_UNPARSED_ARGUMENTS}
+      SKIP_TEST SKIP_SYMBOLIC_LINKS ${ADD_COLCON_PROJECT_ARGS_UNPARSED_ARGUMENTS}
     )
-    add_dependencies(catkin-build-${WORKSPACE} ${NAME})
-    set_property(GLOBAL APPEND PROPERTY CATKIN_WORKSPACE_${WORKSPACE} "${NAME}")
+    add_dependencies(colcon-build-${WORKSPACE} ${NAME})
+    set_property(GLOBAL APPEND PROPERTY COLCON_WORKSPACE_${WORKSPACE} "${NAME}")
 
-    if(ADD_CATKIN_PROJECT_ARGS_INSTALL_DEPENDENCIES)
+    if(ADD_COLCON_PROJECT_ARGS_INSTALL_DEPENDENCIES)
       set(ROSDEP_PATHS "${PROJECT_SOURCE_DIR}")
-      if(ADD_CATKIN_PROJECT_ARGS_PACKAGES_SELECT)
+      if(ADD_COLCON_PROJECT_ARGS_PACKAGES_SELECT)
         set(ROSDEP_PATHS "")
-        foreach(PACKAGE IN LISTS ADD_CATKIN_PROJECT_ARGS_PACKAGES_SELECT)
+        foreach(PACKAGE IN LISTS ADD_COLCON_PROJECT_ARGS_PACKAGES_SELECT)
           list(APPEND ROSDEP_PATHS "${PROJECT_SOURCE_DIR}/${PACKAGE}")
         endforeach()
       endif()
@@ -836,8 +835,14 @@ function(AddCatkinProject NAME)
       )
     endif()
   else()
-    AddProject(${NAME} ${ADD_CATKIN_PROJECT_ARGS_UNPARSED_ARGUMENTS})
+    AddProject(${NAME} ${ADD_COLCON_PROJECT_ARGS_UNPARSED_ARGUMENTS})
   endif()
+endfunction()
+
+# Deprecated alias of AddColconProject
+function(AddCatkinProject NAME)
+  message(DEPRECATION "AddCatkinProject is deprecated, use AddColconProject")
+  AddColconProject(${NAME} ${ARGN})
 endfunction()
 
 # Add a plugin to an existing project
